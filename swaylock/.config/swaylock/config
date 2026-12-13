@@ -15,3 +15,9 @@ text-wrong-color=a67a7e
 inside-clear-color=141414
 ring-clear-color=a8976f
 text-clear-color=adb0b3
+
+indicator-radius=100
+indicator-thickness=6
+
+font=Maple Mono NF
+font-size=18
