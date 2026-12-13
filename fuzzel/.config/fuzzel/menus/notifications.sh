@@ -161,7 +161,7 @@ print(d["body"].replace("\n", " "))
     pick=$(printf '%s\n' "${actions[@]}" | menu "Notification" \
         --mesg="$mesg" \
         --with-nth=1 --match-nth=1 --accept-nth=2 \
-        --only-match --lines="${#actions[@]}") || return 0
+        --only-match --lines="${#actions[@]}") || exit 0
 
     case "$pick" in
         invoke)

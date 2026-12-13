@@ -2,7 +2,7 @@
 # Shared helpers for the menus in this folder. Source it:   . "$(dirname "$0")/lib.sh"
 #
 #   menu PROMPT [fuzzel args...]   pick one line from stdin with the shared look (menus/fuzzel.ini); prints the
-#                                  chosen line (or the column chosen by --accept-nth). Exit 1 when dismissed.
+#                                  chosen line (or the column chosen by --accept-nth). Returns Fuzzel’s exit status.
 #   menu_running                   true while another menu is open (each menu toggles: a second press closes it)
 #
 # Rows: put a glyph (Maple Mono NF / Font Awesome) first, then two spaces, then the label. Keep labels short,

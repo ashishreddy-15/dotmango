@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# Quick settings menu: toggles stay open with the same row selected; submenus return to Settings on Esc.
-# Supports MENU_CHOICE (run one action without fuzzel), MENU_SUBCHOICE (for warmth), MENU_DRY_RUN=1.
+# Quick settings menu: toggles stay open with the same row selected; Left returns from a submenu to Settings.
+# Supports MENU_CHOICE (run one action without fuzzel), MENU_SUBCHOICE (for warmth or agent usage), MENU_DRY_RUN=1.
 MENU_APP="Settings"
 . "$(dirname "$0")/lib.sh"
 . "${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/lib.sh"
+
+# Keep arrow navigation local to Settings. Ctrl+B/F still move the search cursor.
+back_keys=(--override=key-bindings.cursor-left=Control+b
+           --override=key-bindings.custom-1=Left)
+select_keys=(--override=key-bindings.cursor-right=Control+f
+             "--override=key-bindings.execute=Return KP_Enter Control+y Right")
 
 if [[ -z "${MENU_CHOICE:-}" ]] && menu_running; then
     pkill -x fuzzel
@@ -12,6 +18,13 @@ fi
 
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
+
+# Left is Fuzzel's custom-1 action (status 10). All other dismissals close Settings.
+submenu_dismissed() {
+    if (( $1 != 10 )); then
+        exit 0
+    fi
+}
 
 run_cmd() {
     if [[ "${MENU_DRY_RUN:-0}" == "1" ]]; then
@@ -110,6 +123,93 @@ build_rows() {
     if [[ -n "$power_val" ]]; then
         add_row "power"  $'\uf0e7' "Power profile"      "$power_val"
     fi
+    add_row "usage"      $'\uf080' "AI agent usage"
+}
+
+# Run as the menu's input producer so a cold lookup can finish after Fuzzel opens.
+agent_usage_rows() (
+    local agent=$1 directory="${XDG_CACHE_HOME:-$HOME/.cache}/dotmango/agent-usage"
+    local cache updated usage model window value reset local_reset
+    shift
+    umask 077
+    cache="$directory/$agent"
+    if mkdir -p "$directory" && exec 9>"$cache.lock" && flock -x 9; then
+        updated=$(stat -c %Y "$cache" 2>/dev/null) || updated=0
+        if [[ -s $cache ]] && (( EPOCHSECONDS >= updated && EPOCHSECONDS - updated < 300 )); then
+            cat "$cache"
+            return
+        fi
+    else
+        cache=""
+    fi
+
+    if ! usage=$(NO_COLOR=1 timeout -k 1 15 "$@" 2>/dev/null) || [[ -z $usage ]]; then
+        if [[ -n $cache && -s $cache ]]; then
+            printf 'Refresh failed · last updated %s\n' "$(date -r "$cache" '+%b %-d, %-I:%M %p %Z')"
+            cat "$cache"
+        else
+            printf 'Usage unavailable. Check sign-in and connection.\n'
+        fi
+        return
+    fi
+    if [[ $agent == agy ]]; then
+        usage=$(while IFS=$'\t' read -r model window value reset; do
+            if [[ -z $value ]]; then
+                printf '%s\n' "$model"
+                continue
+            fi
+            [[ $value == *% ]] && value+=" left"
+            if [[ -n $reset ]]; then
+                local_reset=$(date -d "$reset" '+%a, %b %-d at %-I:%M %p %Z' 2>/dev/null) || local_reset=$reset
+                reset=" · resets $local_reset"
+            fi
+            printf '%s · %s · %s%s\n' "$model" "${window% Limit Remaining}" "$value" "$reset"
+        done <<< "$usage")
+    fi
+    if [[ -n $cache ]]; then
+        printf '%s\n' "$usage" > "$cache.new" && mv -f "$cache.new" "$cache"
+    fi
+    printf '%s\n' "$usage"
+)
+
+agent_usage_section() {
+    local agent=$1 label=$2 usage
+    shift 2
+    if [[ ${MENU_DRY_RUN:-0} == 1 ]]; then
+        usage="$*"
+    elif command -v "$agent" >/dev/null; then
+        usage=$(agent_usage_rows "$agent" "$@")
+    else
+        usage="$agent is not installed"
+    fi
+    if [[ -n ${MENU_SUBCHOICE:-} ]]; then
+        printf '%s\n' "$usage"
+        return
+    fi
+    printf '%s\n  %s\n' "$label" "${usage//$'\n'/$'\n  '}"
+}
+
+agent_usage_submenu() {
+    local PATH="$PATH:$HOME/.local/bin"
+    local helper="$(dirname "$(realpath "$0")")/codex-usage.py"
+    # Keep single-agent output available for scripted callers.
+    local subchoice=${MENU_SUBCHOICE:-}
+    case "${subchoice,,}" in
+        agy) agent_usage_section agy agy agy usage; return ;;
+        codex) agent_usage_section codex Codex python3 "$helper"; return ;;
+        "") ;;
+        *) return 2 ;;
+    esac
+    if [[ ${MENU_DRY_RUN:-0} == 1 ]]; then
+        agent_usage_section agy agy agy usage
+        agent_usage_section codex Codex python3 "$helper"
+        return
+    fi
+    menu "AI agent usage" "${back_keys[@]}" --placeholder="Account quota" --only-match --width=80 --lines=10 < <(
+        agent_usage_section agy agy agy usage &
+        agent_usage_section codex Codex python3 "$helper" &
+        wait
+    ) >/dev/null || submenu_dismissed "$?"
 }
 
 warmth_submenu() {
@@ -129,7 +229,7 @@ warmth_submenu() {
             sub_lines+=("$(row $'\uf185' "${k} K" "$mark")"$'\t'"$k")
             ((i++))
         done
-        pick=$(printf '%s\n' "${sub_lines[@]}" | menu "Warmth" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#sub_lines[@]}" --select-index="$idx") || return 0
+        pick=$(printf '%s\n' "${sub_lines[@]}" | menu "Warmth" "${back_keys[@]}" "${select_keys[@]}" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#sub_lines[@]}" --select-index="$idx") || { submenu_dismissed "$?"; return 0; }
     fi
     run_cmd "$SESSION_SCRIPTS/nightlight.sh" set "$pick"
 }
@@ -168,6 +268,9 @@ handle_choice() {
                 notify "Night light" "Night light is unavailable"
             fi
             ;;
+        usage)
+            agent_usage_submenu
+            ;;
         warmth)
             warmth_submenu
             ;;
@@ -197,6 +300,7 @@ resolve_menu_choice() {
         bluetooth|bt)                printf 'bluetooth' ;;
         dnd|"do not disturb")        printf 'dnd' ;;
         nightlight|"night light")    printf 'nightlight' ;;
+        usage|"ai agent usage")      printf 'usage' ;;
         warmth)                      printf 'warmth' ;;
         awake|"keep awake")          printf 'awake' ;;
         power|"power profile")       printf 'power' ;;
@@ -216,7 +320,7 @@ selected_idx=0
 while true; do
     gather_state
     build_rows
-    choice=$(printf '%s\n' "${lines[@]}" | menu "Settings" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#lines[@]}" --select-index="$selected_idx") || exit 0
+    choice=$(printf '%s\n' "${lines[@]}" | menu "Settings" "${back_keys[@]}" "${select_keys[@]}" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#lines[@]}" --select-index="$selected_idx") || exit 0
     for i in "${!keys[@]}"; do
         if [[ "${keys[$i]}" == "$choice" ]]; then
             selected_idx=$i
