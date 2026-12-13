@@ -2,6 +2,7 @@
 stow
 bash-completion
 python
+zsh
 
 # Neovim, Treesitter and Mason installers
 neovim

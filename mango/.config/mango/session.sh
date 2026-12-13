@@ -10,6 +10,7 @@ scripts="${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts"
 # Waybar reads the keep-awake state when it starts.
 state_set awake off
 waybar &
+python3 "$scripts/notification-placement.py" &
 "$scripts/clipd.sh" &
 "$scripts/nightlight.sh" restore &
 exec "$scripts/idle.sh"

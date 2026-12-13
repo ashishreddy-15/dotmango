@@ -110,7 +110,8 @@ window#waybar.external-monitor #custom-notifications { margin-right: 0; }
 
 #custom-notifications { padding: 0 8px; margin-right: -8px; }
 #custom-notifications.empty { color: @dim; }
-#custom-notifications.waiting, #custom-notifications.dnd { color: @text; }
+#custom-notifications.waiting { color: @bright; }
+#custom-notifications.dnd { color: @text; }
 
 /* Tooltips and the tray menu: a frosted card */
 tooltip {

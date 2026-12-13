@@ -8,7 +8,7 @@ A keyboard-driven MangoWC desktop for Arch Linux. The Carbon & Pewter palette an
 
 ## Desktop
 
-Waybar shows occupied workspaces, the focused app, and a compact clock. Network, audio, and recording indicators appear when relevant. Click the clock or press <kbd>Super</kbd> + <kbd>I</kbd> to open Settings. The notification bell restores the latest notification on left click, toggles Do Not Disturb on right click, and clears history on middle click.
+Waybar shows occupied workspaces, the focused app, and a compact clock. Network, audio, and recording indicators appear when relevant. Click the clock or press <kbd>Super</kbd> + <kbd>I</kbd> to open Settings. The notification bell opens the notification menu on left click, toggles Do Not Disturb on right click, and clears history on middle click.
 
 ![Fuzzel Settings menu showing Wi-Fi, Bluetooth, Do Not Disturb, night light, brightness, power, and sound](screenshots/laptop-settings.png)
 

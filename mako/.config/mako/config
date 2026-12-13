@@ -1,12 +1,24 @@
-font=Maple Mono NF 14
+font=Maple Mono NF 12
 background-color=#141414
 text-color=#adb0b3
 border-color=#6c7f91
-border-size=2
+border-size=1
 border-radius=4
-padding=12
-default-timeout=5000
-max-visible=3
+width=280
+height=84
+padding=7,9
+max-icon-size=24
+default-timeout=7000
+max-visible=2
+
+# Set by Mango's notification placement helper while HDMI-A-1 has focus.
+[mode=external-monitor]
+output=HDMI-A-1
+anchor=top-center
+default-timeout=9000
+
+[urgency=low]
+default-timeout=4000
 
 [urgency=critical]
 border-color=#a67a7e
@@ -16,6 +28,7 @@ default-timeout=0
 invisible=1
 
 [app-name=dotmango-osd]
+output=
 anchor=bottom-center
 layer=overlay
 invisible=0

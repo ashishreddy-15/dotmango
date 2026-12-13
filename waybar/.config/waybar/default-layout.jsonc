@@ -132,7 +132,7 @@
     "return-type": "json",
     "interval": 3,
     "signal": 8,
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" restore",
+    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/menus/notifications.sh\"",
     "on-click-right": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" dnd",
     "on-click-middle": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" clear"
   }

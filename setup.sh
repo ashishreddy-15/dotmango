@@ -5,13 +5,13 @@ cd -- "$(dirname -- "$(realpath -- "$0")")"
 cfg=${XDG_CONFIG_HOME:-"$HOME/.config"}
 state=${XDG_STATE_HOME:-"$HOME/.local/state"}/dotmango
 mapfile -t packages < <(grep -E '^[a-z]' packages.txt)
-apps=(mango waybar foot fuzzel mako fontconfig gtk-3.0 gtk-4.0 swaylock nvim)
+apps=(mango waybar foot fuzzel mako fontconfig gtk-3.0 gtk-4.0 swaylock nvim zsh)
 if [[ ${1:-} == link && ${2:-} == waybar ]]; then
     apps=(mango fuzzel waybar)
 fi
 mapfile -d '' -t files < <(
     for app in "${apps[@]}"; do
-        find "$app/.config/$app" \( -type f -o -type l \) ! -name .gitignore -print0
+        find "$app/.config/$app" \( -type f -o -type l \) ! -name .gitignore ! -name '*.zwc' -print0
     done | sort -z
 )
 
