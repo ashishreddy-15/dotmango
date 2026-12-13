@@ -1,139 +1,23 @@
-// Port of the Quickshell bar from ~/Projects/dotfiles (home/quickshell/.config/quickshell/bar).
-//
-//   [1] 2  3   App name                         (status when it matters)   Sat 14  12:40   bell
-//
-// "Quiet" rule: the widgets on the right only appear when they are triggered, i.e. when they need attention:
-//   rec 0:12   while a screen recording runs (click: stop)
-//   coffee     while keep-awake is on (amber; click: off. Hover the empty spot left of the tray to turn it on)
-//   tray       while some app has a tray icon
-//   wifi --    while there is no connection (click: nmtui)
-//   bt <dev>   while a Bluetooth device is connected (click: bluetoothctl)
-//   vol muted  while the output is muted (click: unmute, scroll: volume)
-//   battery    always on a laptop, dim; the % shows at 30% or less and while charging
-// Super+B hides/shows the bar (pkill -USR1 waybar, see mango/bindings.conf).
-{
-  "layer": "top",
-  "position": "top",
-  "height": 28,
-  "spacing": 0,
-  "reload_style_on_change": true,
-
-  "modules-left": ["mango/workspaces", "mango/window"],
-  "modules-center": [],
-  "modules-right": [
-    "custom/recording",
-    "custom/awake",
-    "tray",
-    "group/status",
-    "custom/notifications"
-  ],
-
-  // ---- left ----
-  "mango/workspaces": {
-    "format": "{value}",
-    "hide-empty": true,          // like Hyprland: only workspaces that have windows, plus the current one
-    "on-click": "activate",
-    "overview-label": "overview"
+[
+  {
+    "output": "!HDMI-A-1",
+    "include": "default-layout.jsonc"
   },
-  "mango/window": {
-    "format": "{app_id}",
-    "max-length": 40,
-    // Prefer the app's proper name ("Files") over its id ("org.gnome.Nautilus").
-    "rewrite": {
-      "^foot(client)?$": "Foot",
-      "^zen(-browser|-beta)?$": "Zen Browser",
-      "^org\\.gnome\\.Nautilus$": "Files",
-      "^antigravity$": "Antigravity",
-      "^([a-z]+\\.)+([A-Za-z]+)$": "$2"
-    }
-  },
-
-  // ---- right: attention-only items ----
-  "custom/recording": {
-    "exec": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/recording.sh\"",
-    "return-type": "json",
-    "interval": 1,
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/recording.sh\" stop"
-  },
-  "custom/awake": {
-    "exec": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/awake.sh\" json",
-    "return-type": "json",
-    "signal": 9,
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/awake.sh\" off"
-  },
-  "tray": { "icon-size": 16, "spacing": 8 },
-
-  // Status items and the clock share one hover wash, like the clickable status area of the Quickshell bar.
-  "group/status": {
-    "orientation": "horizontal",
-    "modules": ["network", "bluetooth", "pulseaudio", "battery", "clock"]
-  },
-  "network": {
-    "format-wifi": "",                     // connected: hidden
-    "format-ethernet": "",
-    "format-linked": "<span color='#666a6e'>net</span> --",
-    "format-disconnected": "<span color='#666a6e'>wifi</span> --",
-    "format-disabled": "<span color='#666a6e'>wifi</span> off",
-    "tooltip-format-disconnected": "No connection (click: nmtui)",
-    "on-click": "foot -e nmtui",
-    "interval": 10
-  },
-  "bluetooth": {
-    "format": "",                          // on / off / no controller: hidden
-    "format-connected": "<span color='#666a6e'>bt</span> {device_alias}",
-    "format-connected-battery": "<span color='#666a6e'>bt</span> {device_alias}",
-    "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}",
-    "max-length": 20,
-    "on-click": "foot -e bluetoothctl"
-  },
-  "pulseaudio": {
-    "format": "",                          // not muted: hidden (the volume keys change it)
-    "format-muted": "<span color='#666a6e'>vol</span> muted",
-    "format-source-muted": "",
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/osd.sh\" volume mute",
-    "on-scroll-up": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/osd.sh\" volume up",
-    "on-scroll-down": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/osd.sh\" volume down",
-    "tooltip": false
-  },
-  "battery": {
-    // Icon dim while all is well; the % joins it at 30% or less and while charging.
-    // Amber at 20%, red at 10%, green while charging or full.
-    "states": { "low": 30, "warning": 20, "critical": 10 },
-    "format": "<span color='#666a6e'>{icon}</span>",
-    "format-low": "<span color='#666a6e'>{icon}</span> {capacity}%",
-    "format-warning": "{icon} {capacity}%",
-    "format-critical": "{icon} {capacity}%",
-    "format-charging": "{icon} {capacity}%+",
-    "format-full": "{icon}",
-    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
-    "tooltip-format": "{capacity}% · {timeTo}",
-    "interval": 30
-  },
-  "clock": {
-    // A short, dim date and the time, bright and a little heavier.
-    "format": "<span color='#666a6e'>{0:%a %d}</span> <span color='#d0d3d6' weight='bold'>{0:%H:%M}</span>",
-    "interval": 60,
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/menus/settings.sh\"",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "months": "<span color='#d0d3d6'><b>{}</b></span>",
-        "weekdays": "<span color='#666a6e'>{}</span>",
-        "today": "<span color='#6c7f91'><b>{}</b></span>"
-      }
-    }
-  },
-
-  // The notification bell at the right end: dim with nothing waiting, the count beside it, crossed while silenced.
-  "custom/notifications": {
-    "exec": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\"",
-    "return-type": "json",
-    "interval": 3,
-    "signal": 8,
-    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" restore",
-    "on-click-right": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" dnd",
-    "on-click-middle": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/notifications.sh\" clear"
+  {
+    "output": "HDMI-A-1",
+    "name": "external-monitor",
+    "include": "default-layout.jsonc",
+    "height": 34,
+    "modules-left": [],
+    "modules-center": [
+      "mango/workspaces",
+      "mango/window",
+      "custom/recording",
+      "custom/awake",
+      "tray",
+      "group/status",
+      "custom/notifications"
+    ],
+    "modules-right": []
   }
-}
+]

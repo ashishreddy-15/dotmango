@@ -136,15 +136,16 @@ validate_waybar() {
     fuzzel --check-config --config="$PWD/fuzzel/.config/fuzzel/fuzzel.ini"
     fuzzel --check-config --config="$PWD/fuzzel/.config/fuzzel/menus/fuzzel.ini"
     if command -v python >/dev/null; then
-        python - waybar/.config/waybar/config.jsonc <<'PY'
+        python - waybar/.config/waybar/config.jsonc waybar/.config/waybar/default-layout.jsonc <<'PY'
 import json
 import re
 import sys
 from pathlib import Path
 
-config = Path(sys.argv[1]).read_text()
 tokens = r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*[\s\S]*?\*/'
-json.loads(re.sub(tokens, lambda token: token[0] if token[0].startswith('"') else " ", config))
+for path in sys.argv[1:]:
+    config = Path(path).read_text()
+    json.loads(re.sub(tokens, lambda token: token[0] if token[0].startswith('"') else " ", config))
 PY
     else
         log WARN "Skipping Waybar JSONC check because Python is unavailable"
