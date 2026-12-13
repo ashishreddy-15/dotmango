@@ -62,6 +62,7 @@ The hardware media keys control volume, playback, and brightness. See [Mango bin
 | Area | Configuration |
 | --- | --- |
 | Monitor layout and scaling | [Mango monitor rules](mango/.config/mango/monitors.conf) |
+| Touchpad and pointer tuning | [Mango input settings](mango/.config/mango/input.conf) |
 | Gaps, borders, and colors | [Mango appearance](mango/.config/mango/appearance.conf) |
 | Bar widgets and styling | [Waybar config](waybar/.config/waybar/config.jsonc) · [Waybar CSS](waybar/.config/waybar/style.css) |
 | Launcher and quick settings | [Fuzzel config](fuzzel/.config/fuzzel/fuzzel.ini) · [Fuzzel menus](fuzzel/.config/fuzzel/menus) |

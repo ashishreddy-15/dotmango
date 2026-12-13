@@ -29,7 +29,7 @@ window#waybar {
 window#waybar.hidden { opacity: 0; }
 
 /* The laptop panel has more pixels per inch than the HDMI display. */
-window#waybar.eDP-1 * { font-size: 16px; }
+window#waybar.eDP-1 * { font-size: 14px; }
 
 /* Keep the HDMI controls together within easy reach at the top center. */
 window#waybar.external-monitor * { font-size: 14px; }

@@ -39,10 +39,10 @@ backup() {
 stow_apps() {
     local app
     if [[ $cfg == "$HOME/.config" ]]; then
-        stow --no-folding --verbose --dir="$PWD" --target="$HOME" "${apps[@]}" || return 1
+        stow --no-folding --ignore='\.zwc$' --verbose --dir="$PWD" --target="$HOME" "${apps[@]}" || return 1
     else
         for app in "${apps[@]}"; do
-            stow --no-folding --verbose --dir="$PWD/$app" --target="$cfg" .config || return 1
+            stow --no-folding --ignore='\.zwc$' --verbose --dir="$PWD/$app" --target="$cfg" .config || return 1
         done
     fi
 }
