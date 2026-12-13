@@ -34,6 +34,24 @@ This setup targets an existing Arch installation with SDDM, NetworkManager, and 
 
 Stow links individual files into `~/.config` or `$XDG_CONFIG_HOME`. Edit the files in this repo and run `./setup.sh link` again after adding new files.
 
+### SDDM login theme
+
+The optional Qt 6 greeter uses the Carbon & Pewter palette and bundled Maple Mono NF. From the repository root, preview it in a window:
+
+```sh
+sddm-greeter-qt6 --test-mode --theme "$PWD/sddm/dotmango"
+```
+
+To enable it system-wide, install the theme and its font, then select it in SDDM:
+
+```sh
+sudo install -d /usr/share/sddm/themes/dotmango /etc/sddm.conf.d
+sudo install -m 644 sddm/dotmango/Main.qml sddm/dotmango/metadata.desktop fonts/MapleMono-NF-Regular.ttf fonts/OFL.txt /usr/share/sddm/themes/dotmango/
+printf '[Theme]\nCurrent=dotmango\n' | sudo tee /etc/sddm.conf.d/90-dotmango.conf >/dev/null
+```
+
+The theme takes effect the next time SDDM starts. If `/etc/sddm.conf` sets `[Theme] Current`, update that setting too because it takes precedence.
+
 ## Shortcuts
 
 | Keys | Action |

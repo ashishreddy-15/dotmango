@@ -52,8 +52,30 @@ ddc_level() {
 }
 
 show_osd() {
+    local label=$1 value=$2 level=$3 val_color=${4:-#d0d3d6}
+    local cols=20 pad spaces bar_level filled empty f_bar e_bar body
+
+    pad=$((cols - ${#label} - ${#value}))
+    (( pad < 1 )) && pad=1
+    printf -v spaces '%*s' "$pad" ''
+
+    bar_level=$level
+    (( bar_level < 0 )) && bar_level=0
+    (( bar_level > 100 )) && bar_level=100
+    filled=$(((bar_level * cols + 50) / 100))
+    (( bar_level > 0 && filled == 0 )) && filled=1
+    empty=$((cols - filled))
+
+    f_bar=
+    e_bar=
+    (( filled > 0 )) && printf -v f_bar '%*s' "$filled" '' && f_bar=${f_bar// /━}
+    (( empty > 0 )) && printf -v e_bar '%*s' "$empty" '' && e_bar=${e_bar// /━}
+
+    body="<span foreground='#adb0b3'>${label}</span>${spaces}<span foreground='${val_color}' weight='600'>${value}</span>"$'\n'"<span foreground='#6c7f91'>${f_bar}</span><span foreground='#2a2e33'>${e_bar}</span>"
+
     notify-send -a dotmango-osd -e -t 1200 \
-        -h string:x-canonical-private-synchronous:dotmango-osd "$@"
+        -h string:x-canonical-private-synchronous:dotmango-osd \
+        "$label" "$body"
 }
 
 control=${1:?}
@@ -91,13 +113,15 @@ case "$control" in
             ?*)                 level=$(ddc_level) || level= ;;
         esac
         if [[ -z $level ]]; then
-            [[ $action == status ]] || show_osd "No brightness"
+            [[ $action == status ]] || show_osd "$label" "N/A" 0 "#a67a7e"
             exit 1
         fi
         if [[ $action == status ]]; then
             printf '%s%%\n' "$level"
             exit 0
         fi
+        value="${level}%"
+        val_color="#d0d3d6"
         ;;
     volume|mic)
         label=Volume
@@ -115,14 +139,16 @@ case "$control" in
         result=$(wpctl get-volume "$device")
         if [[ $result == *'[MUTED]'* ]]; then
             level=0
-            label+=" muted"
+            value="Muted"
+            val_color="#a8976f"
         else
             level=$(awk '$1 == "Volume:" && $2 ~ /^[0-9]+([.][0-9]+)?$/ {printf "%.0f", 100 * $2}' <<< "$result")
             [[ -n $level ]]
+            value="${level}%"
+            val_color="#d0d3d6"
         fi
         ;;
     *) exit 2 ;;
 esac
 
-if [[ $label != *' muted' ]]; then label+="  ${level}%"; fi
-show_osd -h "int:value:$((level > 100 ? 100 : level))" "$label"
+show_osd "$label" "$value" "$level" "$val_color"

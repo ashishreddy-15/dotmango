@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=Dotmango
+Description=Minimal Carbon & Pewter login screen
+Type=sddm-theme
+MainScript=Main.qml
+Theme-Id=dotmango
+Theme-API=2.0
+QtVersion=6
