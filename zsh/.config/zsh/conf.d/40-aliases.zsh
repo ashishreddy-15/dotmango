@@ -29,6 +29,7 @@ alias ....='cd ../../..'
 if (( $+commands[pacman] )); then
     alias pacupg='sudo pacman -Syu'
     alias pacin='sudo pacman -S'
+    alias pacss='sudo pacman -Ss'
     alias pacrem='sudo pacman -Rns'
     alias pacorph='pacman -Qtdq'
 fi
