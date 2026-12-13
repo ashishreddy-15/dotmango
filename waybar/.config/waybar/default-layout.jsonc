@@ -9,7 +9,7 @@
 //   wifi --    while there is no connection (click: nmtui)
 //   bt <dev>   while a Bluetooth device is connected (click: bluetoothctl)
 //   vol muted  while the output is muted (click: unmute, scroll: volume)
-//   battery    always on a laptop, dim; the % shows at 30% or less and while charging
+//   battery    always shows the icon and percentage on a laptop
 // Super+B hides/shows the bar (pkill -USR1 waybar, see mango/bindings.conf).
 {
   "layer": "top",
@@ -97,15 +97,14 @@
     "tooltip": false
   },
   "battery": {
-    // Icon dim while all is well; the % joins it at 30% or less and while charging.
+    // Dim the icon at normal and low charge levels.
     // Amber at 20%, red at 10%, green while charging or full.
     "states": { "low": 30, "warning": 20, "critical": 10 },
-    "format": "<span color='#666a6e'>{icon}</span>",
-    "format-low": "<span color='#666a6e'>{icon}</span> {capacity}%",
-    "format-warning": "{icon} {capacity}%",
-    "format-critical": "{icon} {capacity}%",
-    "format-charging": "{icon} {capacity}%+",
-    "format-full": "{icon}",
+    "format": "<span color='#666a6e'>{icon}</span> \u00a0{capacity}%",
+    "format-warning": "{icon} \u00a0{capacity}%",
+    "format-critical": "{icon} \u00a0{capacity}%",
+    "format-charging": "{icon} \u00a0{capacity}%+",
+    "format-full": "{icon} \u00a0{capacity}%",
     "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
     "tooltip-format": "{capacity}% · {timeTo}",
     "interval": 30
