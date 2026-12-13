@@ -1,0 +1,120 @@
+/* Port of the Quickshell bar (~/Projects/dotfiles, quickshell/bar + Theme.qml).
+   No background: the text sits on the wallpaper. "Carbon & Pewter" bar colours (dark wallpaper set). */
+@define-color text   #adb0b3;
+@define-color dim    #666a6e;
+@define-color bright #d0d3d6;
+@define-color accent #6c7f91;
+@define-color ok     #7d9889;
+@define-color warn   #a8976f;
+@define-color err    #a67a7e;
+@define-color card   rgba(20, 20, 20, 0.92);
+@define-color border #262626;
+
+* {
+    font-family: "Maple Mono NF", monospace;
+    font-size: 12px;
+    font-weight: 600;          /* DemiBold: reads over the wallpaper */
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: transparent;
+    color: @text;
+    transition: opacity 240ms ease-out;
+}
+window#waybar.hidden { opacity: 0; }
+
+/* The laptop panel has more pixels per inch than the HDMI display. */
+window#waybar.eDP-1 * { font-size: 16px; }
+
+/* ---- left: workspaces, terminal style  1 [2] 3 ---- */
+.modules-left { margin-left: 10px; }
+
+#workspaces { margin-right: 14px; }
+#workspaces button {
+    background: transparent;
+    color: @dim;
+    padding: 0 7px;            /* room for the brackets, kept on every number so nothing shifts */
+    margin: 0 1px;
+    transition: color 90ms ease-out;
+}
+#workspaces button:hover { color: @text; background: transparent; }
+#workspaces button.urgent { color: @warn; }
+/* The current workspace: bright number between accent brackets, drawn so the width stays the same. */
+#workspaces button.active {
+    color: @bright;
+    background-image:
+        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent),
+        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent),
+        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent);
+    background-repeat: no-repeat;
+    background-size: 1px 1em, 1px 1em, 3px 1px, 3px 1px, 3px 1px, 3px 1px;
+    background-position: 0% 50%, 100% 50%, 0% 25%, 100% 25%, 0% 75%, 100% 75%;
+}
+
+/* Focused app name */
+#window { color: @text; }
+
+/* ---- right ---- */
+.modules-right { margin-right: 14px; }
+
+/* Every item opens its own 16 px gap; hidden items take none. */
+#custom-recording, #custom-awake, #tray, #network, #bluetooth, #pulseaudio, #battery {
+    margin-right: 16px;
+}
+
+#custom-recording { color: @err; }
+#custom-recording.recording { animation: pulse 1600ms ease-in-out infinite; }
+@keyframes pulse { 50% { color: alpha(@err, 0.45); } }
+
+/* Keep awake: hidden when off (empty text), amber coffee cup when on. */
+#custom-awake { color: @warn; transition: color 90ms ease-out; }
+#custom-awake:hover { color: alpha(@warn, 0.7); }
+
+#tray > widget > image { opacity: 0.8; }
+#tray > widget:hover > image { opacity: 1; }
+#tray > .needs-attention { background: alpha(@warn, 0.25); border-radius: 6px; }
+
+#network, #bluetooth, #pulseaudio { color: @text; }
+#network.disconnected, #network.disabled, #network.linked { color: @warn; }
+#pulseaudio.muted { color: @warn; }
+
+#battery { color: @text; }
+#battery.warning:not(.charging) { color: @warn; }
+#battery.critical:not(.charging) { color: @err; }
+#battery.charging, #battery.full, #battery.plugged.full { color: @ok; }
+
+#clock { color: @text; }
+
+/* Hover wash behind the status items and clock, and behind the bell, in the bar's text colour. */
+#status, #custom-notifications {
+    border-radius: 6px;
+    transition: background-color 90ms ease-out;
+}
+#status { padding: 0 8px; margin-right: 0; }   /* 8 + 8 px padding = the 16 px gap to the bell */
+#status:hover, #custom-notifications:hover { background-color: alpha(@text, 0.12); }
+
+#custom-notifications { padding: 0 8px; margin-right: -8px; }
+#custom-notifications.empty { color: @dim; }
+#custom-notifications.waiting, #custom-notifications.dnd { color: @text; }
+
+/* Tooltips and the tray menu: a frosted card */
+tooltip {
+    background: @card;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+tooltip label { color: @text; font-weight: 500; padding: 2px 4px; }
+
+menu {
+    background: @card;
+    border: 1px solid @border;
+    border-radius: 10px;
+    padding: 4px;
+}
+menu menuitem { color: @text; border-radius: 6px; padding: 4px 8px; }
+menu menuitem:hover { background: alpha(@text, 0.12); }

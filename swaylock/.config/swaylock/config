@@ -1,0 +1,17 @@
+color=111111
+inside-color=141414
+ring-color=262626
+line-color=111111
+text-color=adb0b3
+key-hl-color=6c7f91
+bs-hl-color=a8976f
+separator-color=111111
+inside-ver-color=141414
+ring-ver-color=6c7f91
+text-ver-color=d0d3d6
+inside-wrong-color=141414
+ring-wrong-color=a67a7e
+text-wrong-color=a67a7e
+inside-clear-color=141414
+ring-clear-color=a8976f
+text-clear-color=adb0b3

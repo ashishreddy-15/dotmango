@@ -1,0 +1,57 @@
+# Dotfile management
+stow
+bash-completion
+python
+
+# Neovim, Treesitter and Mason installers
+neovim
+tree-sitter-cli
+npm
+unzip
+
+# Compositor and desktop
+mangowm
+waybar
+foot
+fuzzel
+mako
+nautilus
+gvfs
+udisks2
+xdg-user-dirs
+xdg-utils
+shared-mime-info
+gsettings-desktop-schemas
+adwaita-icon-theme
+noto-fonts-emoji
+# Maple Mono NF Regular and Medium are bundled in fonts/
+fontconfig
+
+# D-Bus, file selection, screen sharing, authorization and secrets
+dbus
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+polkit
+mate-polkit
+gnome-keyring
+libnotify
+
+# Sound, network and laptop controls
+pipewire
+pipewire-audio
+pipewire-pulse
+pipewire-alsa
+wireplumber
+networkmanager
+brightnessctl
+ddcutil
+playerctl
+swayidle
+swaylock
+wlopm
+
+# Capture and clipboard
+grim
+slurp
+wl-clipboard
