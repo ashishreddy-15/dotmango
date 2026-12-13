@@ -28,6 +28,14 @@ Rectangle {
         }
     }
 
+    property date now: new Date()
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: root.now = new Date()
+    }
+
     component Field: TextField {
         width: parent.width
         font.family: root.family
@@ -51,12 +59,21 @@ Rectangle {
         spacing: 10
         enabled: !root.pending
 
-        Label {
-            text: qsTr("Sign in")
-            color: "#d0d3d6"
-            font.family: root.family
-            font.pixelSize: 24
-            bottomPadding: 8
+        Column {
+            width: parent.width
+            bottomPadding: 12
+            Label {
+                text: Qt.formatTime(root.now, "HH:mm")
+                font.family: root.family
+                font.pixelSize: 48
+                color: "#d0d3d6"
+            }
+            Label {
+                text: root.now.toLocaleDateString(Qt.locale(), "dddd, d MMMM")
+                font.family: root.family
+                font.pixelSize: 14
+                color: "#adb0b3"
+            }
         }
         Field {
             id: username
@@ -75,6 +92,7 @@ Rectangle {
         ComboBox {
             id: session
             width: parent.width
+            height: 40
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
@@ -89,6 +107,7 @@ Rectangle {
         }
         Button {
             width: parent.width
+            height: 44
             text: qsTr("Log in")
             font.family: root.family
             palette.button: root.accent

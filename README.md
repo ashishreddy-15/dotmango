@@ -42,12 +42,10 @@ The optional Qt 6 greeter uses the Carbon & Pewter palette and bundled Maple Mon
 sddm-greeter-qt6 --test-mode --theme "$PWD/sddm/dotmango"
 ```
 
-To enable it system-wide, install the theme and its font, then select it in SDDM:
+The greeter shows local time in 24-hour format and a localized date. Apply or update the theme system-wide with:
 
 ```sh
-sudo install -d /usr/share/sddm/themes/dotmango /etc/sddm.conf.d
-sudo install -m 644 sddm/dotmango/Main.qml sddm/dotmango/metadata.desktop fonts/MapleMono-NF-Regular.ttf fonts/OFL.txt /usr/share/sddm/themes/dotmango/
-printf '[Theme]\nCurrent=dotmango\n' | sudo tee /etc/sddm.conf.d/90-dotmango.conf >/dev/null
+sudo ./sddm/apply.sh
 ```
 
 The theme takes effect the next time SDDM starts. If `/etc/sddm.conf` sets `[Theme] Current`, update that setting too because it takes precedence.
