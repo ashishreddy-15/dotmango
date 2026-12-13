@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Quick settings menu: toggles stay open with the same row selected; submenus return to Settings on Esc.
-# Supports MENU_CHOICE (run one action without fuzzel), MENU_SUBCHOICE (for warmth/brightness), MENU_DRY_RUN=1.
+# Supports MENU_CHOICE (run one action without fuzzel), MENU_SUBCHOICE (for warmth), MENU_DRY_RUN=1.
 MENU_APP="Settings"
 . "$(dirname "$0")/lib.sh"
 . "${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/lib.sh"
@@ -25,9 +25,7 @@ gather_state() {
     (nmcli radio wifi > "$tmp_dir/wifi" 2>/dev/null || true) &
     ({ rfkill -n -o SOFT,HARD list bluetooth 2>/dev/null; echo "---"; bluetoothctl show 2>/dev/null; } > "$tmp_dir/bt" || true) &
     (makoctl mode > "$tmp_dir/mako" 2>/dev/null || true) &
-    ("$SESSION_SCRIPTS/osd.sh" brightness status > "$tmp_dir/bright" 2>/dev/null || true) &
     (powerprofilesctl get > "$tmp_dir/power" 2>/dev/null || true) &
-    (wpctl get-volume @DEFAULT_AUDIO_SINK@ > "$tmp_dir/vol" 2>/dev/null || true) &
     if [[ -x "$SESSION_SCRIPTS/nightlight.sh" ]]; then
         ("$SESSION_SCRIPTS/nightlight.sh" status > "$tmp_dir/nl" 2>/dev/null || true) &
     fi
@@ -87,27 +85,8 @@ gather_state() {
 
     awake_val=$(state_get awake off)
 
-    bright_pct=$(<"$tmp_dir/bright")
-    bright_pct=${bright_pct:-unavailable}
-
     power_val=$(<"$tmp_dir/power")
     power_val=${power_val//$'\n'/}
-
-    local vol_line vol_num
-    vol_line=$(<"$tmp_dir/vol")
-    if [[ "$vol_line" == *"[MUTED]"* ]]; then
-        sound_val="muted"
-        sound_glyph=$'\uf6a9'
-    else
-        vol_num=${vol_line#Volume: }
-        vol_num=${vol_num%% *}
-        if [[ "$vol_num" =~ ^([0-9]+)\.([0-9]{2}) ]]; then
-            sound_val="$(( 10#${BASH_REMATCH[1]} * 100 + 10#${BASH_REMATCH[2]} ))%"
-        else
-            sound_val="on"
-        fi
-        sound_glyph=$'\uf028'
-    fi
 }
 
 build_rows() {
@@ -128,13 +107,9 @@ build_rows() {
         add_row "warmth" $'\uf185' "Warmth"             "unavailable"
     fi
     add_row "awake"      $'\uf0f4' "Keep awake"         "$awake_val"
-    add_row "brightness" $'\uf185' "Brightness"         "$bright_pct"
     if [[ -n "$power_val" ]]; then
         add_row "power"  $'\uf0e7' "Power profile"      "$power_val"
     fi
-    add_row "sound"      "$sound_glyph" "Sound"         "$sound_val"
-    add_row "network"    $'\uf0ac' "Network…"           ""
-    add_row "bt-devices" $'\uf293' "Bluetooth devices…" ""
 }
 
 warmth_submenu() {
@@ -157,26 +132,6 @@ warmth_submenu() {
         pick=$(printf '%s\n' "${sub_lines[@]}" | menu "Warmth" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#sub_lines[@]}" --select-index="$idx") || return 0
     fi
     run_cmd "$SESSION_SCRIPTS/nightlight.sh" set "$pick"
-}
-
-brightness_submenu() {
-    local presets=(10 20 30 40 50 60 70 80 90 100)
-    local pick
-    if [[ -n "${MENU_SUBCHOICE:-}" ]]; then
-        pick="${MENU_SUBCHOICE%\%}"
-    else
-        local cur=${bright_pct%\%}
-        [[ $cur =~ ^[0-9]+$ ]] || cur=0
-        local idx=$(( (cur + 5) / 10 - 1 ))
-        (( idx < 0 )) && idx=0
-        (( idx > 9 )) && idx=9
-        local sub_lines=() p
-        for p in "${presets[@]}"; do
-            sub_lines+=("$(row $'\uf185' "${p}%")"$'\t'"$p")
-        done
-        pick=$(printf '%s\n' "${sub_lines[@]}" | menu "Brightness" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#sub_lines[@]}" --select-index="$idx") || return 0
-    fi
-    run_cmd "$SESSION_SCRIPTS/osd.sh" brightness "${pick}%"
 }
 
 handle_choice() {
@@ -219,9 +174,6 @@ handle_choice() {
         awake)
             run_cmd "$SESSION_SCRIPTS/awake.sh" toggle
             ;;
-        brightness)
-            brightness_submenu
-            ;;
         power)
             local next
             case "$power_val" in
@@ -230,25 +182,6 @@ handle_choice() {
                 *)           next="power-saver" ;;
             esac
             run_cmd powerprofilesctl set "$next"
-            ;;
-        sound)
-            run_cmd "$SESSION_SCRIPTS/osd.sh" volume mute
-            ;;
-        network)
-            if [[ "${MENU_DRY_RUN:-0}" == "1" ]]; then
-                printf 'foot -e nmtui\n'
-            else
-                setsid -f foot -e nmtui >/dev/null 2>&1 </dev/null
-            fi
-            return 1
-            ;;
-        bt-devices)
-            if [[ "${MENU_DRY_RUN:-0}" == "1" ]]; then
-                printf 'foot -e bluetoothctl\n'
-            else
-                setsid -f foot -e bluetoothctl >/dev/null 2>&1 </dev/null
-            fi
-            return 1
             ;;
         *)
             printf 'Unknown choice: %s\n' "$1" >&2
@@ -266,11 +199,7 @@ resolve_menu_choice() {
         nightlight|"night light")    printf 'nightlight' ;;
         warmth)                      printf 'warmth' ;;
         awake|"keep awake")          printf 'awake' ;;
-        brightness)                  printf 'brightness' ;;
         power|"power profile")       printf 'power' ;;
-        sound|mute)                  printf 'sound' ;;
-        network|"network…")          printf 'network' ;;
-        bt-devices|"bluetooth devices"|"bluetooth devices…") printf 'bt-devices' ;;
         *)                           printf '%s' "$1" ;;
     esac
 }

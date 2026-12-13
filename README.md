@@ -12,7 +12,7 @@ Waybar shows occupied workspaces, the focused app, and a compact clock. Network,
 
 ![Fuzzel Settings menu showing Wi-Fi, Bluetooth, Do Not Disturb, night light, brightness, power, and sound](screenshots/laptop-settings.png)
 
-*Settings on the laptop panel, cropped for readability.*
+*An earlier version of Settings on the laptop panel, cropped for readability.*
 
 ## Install
 
@@ -89,7 +89,7 @@ The hardware media keys control volume, playback, and brightness. See [Mango bin
 
 The monitor rules place the 1920×1200 laptop panel (`eDP-1`) at the origin and the 2560×1440 HDMI display at x=1920, both at scale 1. The HDMI rule requests 100 Hz. Run `mmsg get all-monitors` inside Mango to check connector names and active modes. Update the HDMI offset if the laptop’s logical width changes, then press **Super + R**.
 
-The brightness keys and Settings target the focused display. The laptop panel uses `brightnessctl`. External monitors use `ddcutil` and need DDC/CI enabled in the monitor’s menu and access to the corresponding `/dev/i2c-*` device.
+The brightness keys target the focused display. The laptop panel uses `brightnessctl`. External monitors use `ddcutil` and need DDC/CI enabled in the monitor’s menu and access to the corresponding `/dev/i2c-*` device.
 
 The session starts Waybar, the MATE polkit agent, and the clipboard and idle helpers. It also restores the saved night light state. The session locks after five minutes of inactivity, turns displays off after ten, and locks before sleep.
 
