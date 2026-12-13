@@ -6,6 +6,7 @@ zmodload zsh/datetime
 typeset -g _prompt_cmd_start=0
 typeset -g _prompt_duration=""
 typeset -g _prompt_git_info=""
+typeset -g _prompt_git_pwd=""
 typeset -g _prompt_git_fd=""
 
 _prompt_git_callback() {
@@ -29,6 +30,11 @@ _prompt_git_async() {
         _prompt_git_fd=""
     fi
 
+    if [[ $PWD != $_prompt_git_pwd ]]; then
+        _prompt_git_info=""
+        _prompt_git_pwd=$PWD
+    fi
+
     (( $+commands[git] )) || { _prompt_git_info=""; return }
 
     exec {_prompt_git_fd}< <(
@@ -37,7 +43,7 @@ _prompt_git_async() {
         if [[ -n $(git status --porcelain --ignore-submodules -uno 2>/dev/null) ]]; then
             dirty="%F{3}*%f"
         fi
-        printf ' %%F{5} %s%%f%s\n' "${branch//\%/%%}" "$dirty"
+        printf '%%F{8}%s%%f%s\n' "${branch//\%/%%}" "$dirty"
     )
     zle -F "$_prompt_git_fd" _prompt_git_callback
 }
@@ -78,5 +84,5 @@ add-zsh-hook preexec _prompt_preexec
 add-zsh-hook precmd _prompt_precmd
 
 # Carbon & Pewter ANSI-mapped prompt (adapts cleanly to Foot dark & light themes)
-PROMPT=$'%{\e]133;A\e\\%}%F{4}%(4~|.../%3~|%~)%f${_prompt_git_info} %(?.%F{2}.%F{1})❯%f '
-RPROMPT='%F{8}${_prompt_duration}%f'
+PROMPT=$'%{\e]133;A\e\\%}%F{4}%(4~|.../%3~|%~)%f %(?.%F{8}.%F{1})›%f '
+RPROMPT='${_prompt_git_info}${${_prompt_git_info:+${_prompt_duration:+  }}}%F{8}${_prompt_duration}%f'
