@@ -1,19 +1,15 @@
 # Curated Wallpapers
 
-A small collection of minimal, atmospheric, award-winning photographs sourced from [Wikimedia Commons Picture of the Year](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_Year). Files are fetched on demand into this directory at `2560px` width by `mango/.config/mango/scripts/theme.sh fetch`.
+The first three photographs are distributed under the [Unsplash License](https://unsplash.com/license).
 
-| File | Display Name | Subject & Location | Award | Commons Page |
-| --- | --- | --- | --- | --- |
-| `01-hovhannes-ridge.jpg` | Hovhannes Ridge | Mastara / Mount Aragats ridge, Armenia | 1st Place Winner, Wikimedia Commons Picture of the Year 2021 | [File:Holy SURP Hovhannes Church.jpg](https://commons.wikimedia.org/wiki/File:Holy_SURP_Hovhannes_Church.jpg) |
-| `02-taudha-mist.jpg` | Taudha Mist | Mist over Taudha Lake, Nepal | 1st Place Winner, Wikimedia Commons Picture of the Year 2022 | [File:Phalacrocorax carbo, Egretta garzetta and Mareca strepera in Taudha Lake.jpg](https://commons.wikimedia.org/wiki/File:Phalacrocorax_carbo,_Egretta_garzetta_and_Mareca_strepera_in_Taudha_Lake.jpg) |
-| `03-paranal-night.jpg` | Paranal Night | VLT laser beam toward the Galactic Center, Paranal Observatory, Chile | 1st Place Winner, Wikimedia Commons Picture of the Year 2010 | [File:Laser Towards Milky Ways Centre.jpg](https://commons.wikimedia.org/wiki/File:Laser_Towards_Milky_Ways_Centre.jpg) |
-| `04-fanal-laurel.jpg` | Fanal Laurel | Fog-shrouded ancient laurel trees, Fanal Forest, Madeira | Finalist & Featured Picture, Wikimedia Commons Picture of the Year 2023 | [File:Foggy Fanal forest in Seixal, Porto Moniz, Madeira, 2023 May.jpg](https://commons.wikimedia.org/wiki/File:Foggy_Fanal_forest_in_Seixal,_Porto_Moniz,_Madeira,_2023_May.jpg) |
-| `05-sossusvlei-dune.jpg` | Sossusvlei Dune | Dune 45 at sunrise, Namib-Naukluft Park, Namibia | Finalist & Featured Picture, Wikimedia Commons Picture of the Year 2025 | [File:006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg](https://commons.wikimedia.org/wiki/File:006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg) |
-| `06-matterhorn-dusk.jpg` | Matterhorn Dusk | Matterhorn in twilight, Pennine Alps | Finalist & Featured Picture, Wikimedia Commons Picture of the Year 2017 | [File:Matterhorn sunset 2016 (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_(Unsplash).jpg) |
+- `07-alpine-lake.jpg` — Jerry Kavan, [Alpine lake in Austria](https://unsplash.com/photos/dramatic-mountain-landscape-with-a-lake-and-stormy-sky-F2UvQ-iIqqA).
+- `08-mountain-mist.jpg` — Viktoriia Ananeva, [Mountain landscape in mist](https://unsplash.com/photos/dark-moody-mountain-landscape-shrouded-in-mist-Bp3QHODgRNs).
+- `09-misty-forest.jpg` — Guy Bowden, [Forest and mountain in fog](https://unsplash.com/photos/forest-and-mountain-partially-covered-with-fog-lVDnLUACI18).
 
-Automatic fallback photographs (used only if any primary download is unavailable):
+Run `mango/.config/mango/scripts/theme.sh fetch` to restore missing images. You can also add your own wallpapers to `~/Pictures/Wallpapers`.
 
-- `07-lake-bondhus.jpg` — Lake Bondhus, Norway (1st Place Winner, POTY 2011): [File:Lake Bondhus Norway 2862.jpg](https://commons.wikimedia.org/wiki/File:Lake_Bondhus_Norway_2862.jpg)
-- `08-eielson-aurora.jpg` — Aurora Borealis over Bear Lake, Alaska (1st Place Winner, POTY 2006): [File:Aurora borealis over Eielson Air Force Base, Alaska.jpg](https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg)
+The following photographs are Wikimedia Commons featured pictures and appeared in the Picture of the Year natural views galleries. Their source pages provide attribution and license details.
 
-See each linked Wikimedia Commons file page for photographer attribution and license terms (CC BY-SA / CC0 / Unsplash). You can also drop your own wallpapers into `~/Pictures/Wallpapers`.
+- `10-winter-fjord.jpg` — [Tip of the fjord](https://commons.wikimedia.org/wiki/File:Tip_of_the_fjord-Abstract.jpg), by Marius Valen.
+- `11-utah-dunes.jpg` — [Utah Dunes Landscape](https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg), by Bob Wick, Bureau of Land Management.
+- `12-vang-vieng.jpg` — [Karst peaks at Vang Vieng](https://commons.wikimedia.org/wiki/File:Karst_peaks_mist_and_colorful_clouds_at_sunrise_seen_from_Mount_Nam_Xay_in_Vang_Vieng_Laos.jpg), by Basile Morin.

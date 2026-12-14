@@ -28,26 +28,12 @@ USER_AGENT = (
 )
 
 CURATED_WALLPAPERS = [
-    ("01-hovhannes-ridge.jpg", "File:Holy SURP Hovhannes Church.jpg"),
-    (
-        "02-taudha-mist.jpg",
-        "File:Phalacrocorax carbo, Egretta garzetta and Mareca strepera in Taudha Lake.jpg",
-    ),
-    ("03-paranal-night.jpg", "File:Laser Towards Milky Ways Centre.jpg"),
-    (
-        "04-fanal-laurel.jpg",
-        "File:Foggy Fanal forest in Seixal, Porto Moniz, Madeira, 2023 May.jpg",
-    ),
-    (
-        "05-sossusvlei-dune.jpg",
-        "File:006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg",
-    ),
-    ("06-matterhorn-dusk.jpg", "File:Matterhorn sunset 2016 (Unsplash).jpg"),
-]
-
-FALLBACK_WALLPAPERS = [
-    ("07-lake-bondhus.jpg", "File:Lake Bondhus Norway 2862.jpg"),
-    ("08-eielson-aurora.jpg", "File:Aurora borealis over Eielson Air Force Base, Alaska.jpg"),
+    ("07-alpine-lake.jpg", "photo-1756726270255-9689c64a49d1"),
+    ("08-mountain-mist.jpg", "photo-1762878099772-4ba09dfdc9aa"),
+    ("09-misty-forest.jpg", "photo-1464039397811-476f652a343b"),
+    ("10-winter-fjord.jpg", "File:Tip of the fjord-Abstract.jpg"),
+    ("11-utah-dunes.jpg", "File:Utah Dunes Landscape - West Desert District.jpg"),
+    ("12-vang-vieng.jpg", "File:Karst peaks mist and colorful clouds at sunrise seen from Mount Nam Xay in Vang Vieng Laos.jpg"),
 ]
 
 
@@ -296,78 +282,44 @@ def valid_landscape_image(path: str) -> bool:
         return False
 
 
-def download_commons_file(file_title: str, dest_path: str) -> None:
-    params = urllib.parse.urlencode(
-        {
-            "action": "query",
-            "redirects": "1",
-            "titles": file_title,
-            "prop": "imageinfo",
-            "iiprop": "url|size",
-            "iiurlwidth": "2560",
-            "format": "json",
-        }
-    )
-    api_url = f"https://commons.wikimedia.org/w/api.php?{params}"
-    data = json.loads(http_get_bytes(api_url).decode("utf-8"))
-    pages = data.get("query", {}).get("pages", {})
-    img_url = None
-    for page in pages.values():
-        infos = page.get("imageinfo") or []
-        if infos:
-            info = infos[0]
-            img_url = info.get("thumburl") or info.get("url")
-            break
-    if not img_url:
-        raise RuntimeError(f"No image URL returned for {file_title}")
-
-    raw = http_get_bytes(img_url)
-    tmp_path = f"{dest_path}.new.{os.getpid()}"
-    with open(tmp_path, "wb") as f:
-        f.write(raw)
-    if not valid_landscape_image(tmp_path):
-        os.unlink(tmp_path)
-        raise RuntimeError(f"Downloaded image invalid or not >=1920px landscape: {file_title}")
-    os.replace(tmp_path, dest_path)
-
-
 def fetch_curated(dest_dir: str) -> int:
     os.makedirs(dest_dir, exist_ok=True)
-    downloaded = 0
-    failed = []
-    for idx, (filename, title) in enumerate(CURATED_WALLPAPERS):
+    failed = False
+    for filename, photo_id in CURATED_WALLPAPERS:
         dest_path = os.path.join(dest_dir, filename)
         if os.path.isfile(dest_path) and valid_landscape_image(dest_path):
             print(f"SKIP {filename} (already valid)")
-            downloaded += 1
             continue
-        if idx > 0:
-            time.sleep(0.5)
+        tmp_path = f"{dest_path}.new.{os.getpid()}"
         try:
-            download_commons_file(title, dest_path)
-            print(f"OK   {filename} <- {title}")
-            downloaded += 1
+            if photo_id.startswith("File:"):
+                params = urllib.parse.urlencode({
+                    "action": "query",
+                    "titles": photo_id,
+                    "prop": "imageinfo",
+                    "iiprop": "url",
+                    "iiurlwidth": "2560",
+                    "format": "json",
+                })
+                data = json.loads(http_get_bytes(f"https://commons.wikimedia.org/w/api.php?{params}"))
+                page = next(iter(data["query"]["pages"].values()))
+                url = page["imageinfo"][0].get("thumburl") or page["imageinfo"][0]["url"]
+            else:
+                url = f"https://images.unsplash.com/{photo_id}?w=2560&fm=jpg&q=85"
+            raw = http_get_bytes(url)
+            with open(tmp_path, "wb") as f:
+                f.write(raw)
+            if not valid_landscape_image(tmp_path):
+                raise RuntimeError("Downloaded image is not a landscape of at least 1920px")
+            os.replace(tmp_path, dest_path)
+            print(f"OK   {filename}")
         except Exception as exc:
             print(f"WARN {filename} failed ({exc})", file=sys.stderr)
-            failed.append((filename, title))
-
-    if failed:
-        for filename, title in FALLBACK_WALLPAPERS:
-            if downloaded >= len(CURATED_WALLPAPERS):
-                break
-            dest_path = os.path.join(dest_dir, filename)
-            if os.path.isfile(dest_path) and valid_landscape_image(dest_path):
-                downloaded += 1
-                continue
-            time.sleep(0.5)
-            try:
-                download_commons_file(title, dest_path)
-                print(f"OK   {filename} (fallback) <- {title}")
-                downloaded += 1
-            except Exception as exc:
-                print(f"WARN fallback {filename} failed ({exc})", file=sys.stderr)
-
-    return 0 if downloaded > 0 else 1
+            failed = True
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+    return 1 if failed else 0
 
 
 def print_palette(palette: dict) -> None:

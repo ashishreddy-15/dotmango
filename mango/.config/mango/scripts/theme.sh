@@ -106,13 +106,13 @@ write_snippets() {
     } | atomic_write "$THEME_DIR/theme.env"
 
     {
-        printf 'focus_color=0x%see\n' "$hex"
+        printf 'focus_color=0x%sff\n' "$hex_lift"
         printf 'split_color=0x%sff\n' "$hex"
         printf 'drop_color=0x%s55\n' "$hex"
-        printf 'maximized_screen_color=0x%see\n' "$hex"
-        printf 'scratchpad_color=0x%see\n' "$hex"
-        printf 'global_color=0x%see\n' "$hex"
-        printf 'overlay_color=0x%see\n' "$hex"
+        printf 'maximized_screen_color=0x%sff\n' "$hex_lift"
+        printf 'scratchpad_color=0x%sff\n' "$hex_lift"
+        printf 'global_color=0x%sff\n' "$hex_lift"
+        printf 'overlay_color=0x%sff\n' "$hex_lift"
     } | atomic_write "$THEME_DIR/mango.conf"
 
     {

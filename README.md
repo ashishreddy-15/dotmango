@@ -93,7 +93,7 @@ The monitor rules place the 1920×1200 laptop panel (`eDP-1`) at the origin and 
 
 The brightness keys target the focused display. The laptop panel uses `brightnessctl`. External monitors use `ddcutil` and need DDC/CI enabled in the monitor’s menu and access to the corresponding `/dev/i2c-*` device.
 
-The session starts Waybar, the MATE polkit agent, the clipboard, idle, and AI agent usage cache helpers. It also restores the active wallpaper (`swaybg` + OKLCH accent theme) and saved night light state. Run `./mango/.config/mango/scripts/theme.sh fetch` to download the curated Picture of the Year photographs into `wallpapers/`, or place custom images in `~/Pictures/Wallpapers`. The session locks after five minutes of inactivity, turns displays off after ten, and locks before sleep.
+The session starts Waybar, the MATE polkit agent, the clipboard, idle, and AI agent usage cache helpers. It also restores the active wallpaper (`swaybg` + OKLCH accent theme) and saved night light state. Run `./mango/.config/mango/scripts/theme.sh fetch` to download the curated photographs into `wallpapers/`, or place custom images in `~/Pictures/Wallpapers`. The session locks after five minutes of inactivity, turns displays off after ten, and locks before sleep.
 
 ## Recovery and Qtile migration
 
