@@ -12,5 +12,9 @@ state_set awake off
 waybar &
 python3 "$scripts/notification-placement.py" &
 "$scripts/clipd.sh" &
+"$scripts/theme.sh" restore &
 "$scripts/nightlight.sh" restore &
+if [[ -x "${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/menus/agent-usage.sh" ]]; then
+    "${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/menus/agent-usage.sh" daemon &
+fi
 exec "$scripts/idle.sh"

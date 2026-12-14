@@ -9,17 +9,20 @@ vim.g.colors_name = "mono"
 -- (quickshell/Theme.qml) and kitty, so the editor and the terminal it runs in are one surface.
 -- `muted` sits between text and dim (strings, operators); `sel` is the selection/current-item background.
 local light = vim.o.background == "light"
+local cache_home = vim.env.XDG_CACHE_HOME or (vim.env.HOME .. "/.cache")
+local ok_dyn, dyn = pcall(dofile, cache_home .. "/dotmango/theme/accent.lua")
+if not ok_dyn or type(dyn) ~= "table" then dyn = {} end
 local c, syn
 if light then
   c = {
     bg = "#ececea", surface = "#f3f3f1", raised = "#fafaf9", border = "#d3d3d0", sel = "#d3d3d0",
     dim = "#6b7177", muted = "#555b61", fg = "#3a3f44", bright = "#15181b",
-    accent = "#4d6379", red = "#95434a", amber = "#80631a",
+    accent = dyn.light_accent or "#4d6379", red = "#95434a", amber = "#80631a",
   }
   -- The same hue families as the dark set, but more saturated: on a light background, dark muted colours all read
   -- as "dark grey". Each has a contrast of at least 4.5 on the background (contrast in brackets).
   syn = {
-    keyword = "#2f5f9e",   -- blue          (5.5)   public, class, if, return
+    keyword = dyn.light_keyword or "#2f5f9e",   -- blue          (5.5)   public, class, if, return
     type    = "#23784a",   -- green         (4.6)   String, List, int, MyClass
     fn      = c.bright,    -- near-black    (15)    methods and functions
     field   = "#0f6e80",   -- teal          (5.0)   this.name, record components
@@ -31,13 +34,13 @@ else
   c = {
     bg = "#111111", surface = "#141414", raised = "#1b1b1b", border = "#262626", sel = "#1b1b1b",
     dim = "#666a6e", muted = "#878b8f", fg = "#adb0b3", bright = "#d0d3d6",
-    accent = "#6c7f91", red = "#a67a7e", amber = "#a8976f",
+    accent = dyn.accent or "#6c7f91", red = "#a67a7e", amber = "#a8976f",
   }
   -- Code gets a few muted hues so its parts are easy to tell apart (the interface above stays monochrome). They are
   -- the desktop's status colours (ok = sage, warn = sand, err = rose) and its pewter, each lifted a little so it
   -- stands out from plain text on the dark background.
   syn = {
-    keyword = "#8ca3ba",   -- pewter, lifted        public, class, if, return
+    keyword = dyn.keyword or "#8ca3ba",   -- pewter, lifted        public, class, if, return
     type    = "#86ab95",   -- sage                 String, List, int, MyClass
     fn      = c.bright,    -- bright                methods and functions
     field   = "#a9bfcd",   -- mist blue-grey        this.name, record components

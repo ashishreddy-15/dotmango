@@ -2,6 +2,7 @@
 stow
 bash-completion
 python
+python-gobject
 zsh
 
 # Neovim, Treesitter and Mason installers
@@ -16,6 +17,8 @@ waybar
 foot
 fuzzel
 mako
+swaybg
+curl
 nautilus
 gvfs
 udisks2

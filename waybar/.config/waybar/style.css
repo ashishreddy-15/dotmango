@@ -1,9 +1,9 @@
 /* Port of the Quickshell bar (~/Projects/dotfiles, quickshell/bar + Theme.qml).
-   No background: the text sits on the wallpaper. "Carbon & Pewter" bar colours (dark wallpaper set). */
+   Unified Carbon bar across all monitors; accent adapts to the active wallpaper. */
+@import url("accent.css");
 @define-color text   #adb0b3;
 @define-color dim    #666a6e;
 @define-color bright #d0d3d6;
-@define-color accent #6c7f91;
 @define-color ok     #7d9889;
 @define-color warn   #a8976f;
 @define-color err    #a67a7e;
@@ -13,7 +13,7 @@
 * {
     font-family: "Maple Mono NF", monospace;
     font-size: 12px;
-    font-weight: 600;          /* DemiBold: reads over the wallpaper */
+    font-weight: 500;          /* Medium: matches bundled MapleMono-NF-Medium without faux-bold */
     min-height: 0;
     border: none;
     border-radius: 0;
@@ -22,7 +22,8 @@
 }
 
 window#waybar {
-    background: transparent;
+    background: #111111;
+    border-bottom: 1px solid @border;
     color: @text;
     transition: opacity 240ms ease-out;
 }
@@ -31,13 +32,8 @@ window#waybar.hidden { opacity: 0; }
 /* The laptop panel has more pixels per inch than the HDMI display. */
 window#waybar.eDP-1 * { font-size: 14px; }
 
-/* Keep the HDMI controls together within easy reach at the top center. */
+/* Keep the HDMI controls together within easy reach at the top center on the same Carbon bar. */
 window#waybar.external-monitor * { font-size: 14px; }
-window#waybar.external-monitor .modules-center {
-    background: @card;
-    border-radius: 0 0 8px 8px;
-    padding: 0 12px;
-}
 window#waybar.external-monitor #window { margin-right: 16px; }
 window#waybar.external-monitor #custom-notifications { margin-right: 0; }
 
@@ -98,7 +94,7 @@ window#waybar.external-monitor #custom-notifications { margin-right: 0; }
 #battery.critical:not(.charging) { color: @err; }
 #battery.charging, #battery.full, #battery.plugged.full { color: @ok; }
 
-#clock { color: @text; }
+#clock { color: @bright; }
 
 /* Hover wash behind the status items and clock, and behind the bell, in the bar's text colour. */
 #status, #custom-notifications {

@@ -71,7 +71,16 @@ show_osd() {
     (( filled > 0 )) && printf -v f_bar '%*s' "$filled" '' && f_bar=${f_bar// /━}
     (( empty > 0 )) && printf -v e_bar '%*s' "$empty" '' && e_bar=${e_bar// /━}
 
-    body="<span foreground='#adb0b3'>${label}</span>${spaces}<span foreground='${val_color}' weight='600'>${value}</span>"$'\n'"<span foreground='#6c7f91'>${f_bar}</span><span foreground='#2a2e33'>${e_bar}</span>"
+    local accent="#6c7f91"
+    local theme_env="${XDG_CACHE_HOME:-$HOME/.cache}/dotmango/theme/theme.env"
+    if [[ -r $theme_env ]]; then
+        local ACCENT=""
+        # shellcheck disable=SC1090
+        . "$theme_env"
+        [[ -n ${ACCENT:-} ]] && accent=$ACCENT
+    fi
+
+    body="<span foreground='#adb0b3'>${label}</span>${spaces}<span foreground='${val_color}' weight='600'>${value}</span>"$'\n'"<span foreground='${accent}'>${f_bar}</span><span foreground='#2a2e33'>${e_bar}</span>"
 
     notify-send -a dotmango-osd -e -t 1200 \
         -h string:x-canonical-private-synchronous:dotmango-osd \

@@ -71,17 +71,17 @@
   "network": {
     "format-wifi": "",                     // connected: hidden
     "format-ethernet": "",
-    "format-linked": "<span color='#666a6e'>net</span> --",
-    "format-disconnected": "<span color='#666a6e'>wifi</span> --",
-    "format-disabled": "<span color='#666a6e'>wifi</span> off",
+    "format-linked": "<span alpha='64%'>net</span> --",
+    "format-disconnected": "<span alpha='64%'>wifi</span> --",
+    "format-disabled": "<span alpha='64%'>wifi</span> off",
     "tooltip-format-disconnected": "No connection (click: nmtui)",
     "on-click": "foot -e nmtui",
     "interval": 10
   },
   "bluetooth": {
     "format": "",                          // on / off / no controller: hidden
-    "format-connected": "<span color='#666a6e'>bt</span> {device_alias}",
-    "format-connected-battery": "<span color='#666a6e'>bt</span> {device_alias}",
+    "format-connected": "<span alpha='64%'>bt</span> {device_alias}",
+    "format-connected-battery": "<span alpha='64%'>bt</span> {device_alias}",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "max-length": 20,
@@ -89,7 +89,7 @@
   },
   "pulseaudio": {
     "format": "",                          // not muted: hidden (the volume keys change it)
-    "format-muted": "<span color='#666a6e'>vol</span> muted",
+    "format-muted": "<span alpha='64%'>vol</span> muted",
     "format-source-muted": "",
     "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/osd.sh\" volume mute",
     "on-scroll-up": "\"${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/osd.sh\" volume up",
@@ -100,7 +100,7 @@
     // Dim the icon at normal and low charge levels.
     // Amber at 20%, red at 10%, green while charging or full.
     "states": { "low": 30, "warning": 20, "critical": 10 },
-    "format": "<span color='#666a6e'>{icon}</span> \u00a0{capacity}%",
+    "format": "<span alpha='64%'>{icon}</span> \u00a0{capacity}%",
     "format-warning": "{icon} \u00a0{capacity}%",
     "format-critical": "{icon} \u00a0{capacity}%",
     "format-charging": "{icon} \u00a0{capacity}%+",
@@ -110,17 +110,17 @@
     "interval": 30
   },
   "clock": {
-    // A short, dim date and the time, bright and a little heavier.
-    "format": "<span color='#666a6e'>{0:%a %d}</span> <span color='#d0d3d6' weight='bold'>{0:%H:%M}</span>",
+    // A short, dimmed date and the time in the bar's bright ink without synthetic bold.
+    "format": "<span alpha='60%'>{0:%a %d}</span> {0:%H:%M}",
     "interval": 60,
     "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/menus/settings.sh\"",
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
       "format": {
-        "months": "<span color='#d0d3d6'><b>{}</b></span>",
+        "months": "<span color='#d0d3d6'>{}</span>",
         "weekdays": "<span color='#666a6e'>{}</span>",
-        "today": "<span color='#6c7f91'><b>{}</b></span>"
+        "today": "<span color='#d0d3d6' underline='single'>{}</span>"
       }
     }
   },

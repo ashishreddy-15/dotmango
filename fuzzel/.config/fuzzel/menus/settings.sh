@@ -4,6 +4,8 @@
 MENU_APP="Settings"
 . "$(dirname "$0")/lib.sh"
 . "${XDG_CONFIG_HOME:-$HOME/.config}/mango/scripts/lib.sh"
+SCRIPT_DIR=$(dirname "$(realpath "$0")")
+USAGE_HELPER="$SCRIPT_DIR/agent-usage.sh"
 
 # Keep arrow navigation local to Settings. Ctrl+B/F still move the search cursor.
 back_keys=(--override=key-bindings.cursor-left=Control+b
@@ -35,14 +37,20 @@ run_cmd() {
 }
 
 gather_state() {
+    local -a pids=()
     (nmcli radio wifi > "$tmp_dir/wifi" 2>/dev/null || true) &
+    pids+=($!)
     ({ rfkill -n -o SOFT,HARD list bluetooth 2>/dev/null; echo "---"; bluetoothctl show 2>/dev/null; } > "$tmp_dir/bt" || true) &
+    pids+=($!)
     (makoctl mode > "$tmp_dir/mako" 2>/dev/null || true) &
+    pids+=($!)
     (powerprofilesctl get > "$tmp_dir/power" 2>/dev/null || true) &
+    pids+=($!)
     if [[ -x "$SESSION_SCRIPTS/nightlight.sh" ]]; then
         ("$SESSION_SCRIPTS/nightlight.sh" status > "$tmp_dir/nl" 2>/dev/null || true) &
+        pids+=($!)
     fi
-    wait
+    wait "${pids[@]}"
 
     local raw
     raw=$(<"$tmp_dir/wifi")
@@ -100,6 +108,15 @@ gather_state() {
 
     power_val=$(<"$tmp_dir/power")
     power_val=${power_val//$'\n'/}
+
+    wallpaper_val="Solid Carbon"
+    local theme_env="${XDG_CACHE_HOME:-$HOME/.cache}/dotmango/theme/theme.env"
+    if [[ -r $theme_env ]]; then
+        local WALLPAPER="" WALLPAPER_NAME="" ACCENT="" ACCENT_LIFT="" ACCENT_TERM="" ACCENT_LIGHT=""
+        # shellcheck disable=SC1090
+        . "$theme_env"
+        [[ -n ${WALLPAPER_NAME:-} ]] && wallpaper_val=$WALLPAPER_NAME
+    fi
 }
 
 build_rows() {
@@ -123,93 +140,197 @@ build_rows() {
     if [[ -n "$power_val" ]]; then
         add_row "power"  $'\uf0e7' "Power profile"      "$power_val"
     fi
+    add_row "wallpaper"  $'\uf03e' "Wallpaper"          "$wallpaper_val"
     add_row "usage"      $'\uf080' "AI agent usage"
 }
 
-# Run as the menu's input producer so a cold lookup can finish after Fuzzel opens.
-agent_usage_rows() (
-    local agent=$1 directory="${XDG_CACHE_HOME:-$HOME/.cache}/dotmango/agent-usage"
-    local cache updated usage model window value reset local_reset
-    shift
-    umask 077
-    cache="$directory/$agent"
-    if mkdir -p "$directory" && exec 9>"$cache.lock" && flock -x 9; then
-        updated=$(stat -c %Y "$cache" 2>/dev/null) || updated=0
-        if [[ -s $cache ]] && (( EPOCHSECONDS >= updated && EPOCHSECONDS - updated < 300 )); then
-            cat "$cache"
-            return
-        fi
+format_age() {
+    local secs=$1
+    if (( secs < 60 )); then
+        printf 'just now'
+    elif (( secs < 3600 )); then
+        printf '%dm ago' $(( secs / 60 ))
+    elif (( secs < 86400 )); then
+        printf '%dh ago' $(( secs / 3600 ))
     else
-        cache=""
+        printf '%dd ago' $(( secs / 86400 ))
     fi
-
-    if ! usage=$(NO_COLOR=1 timeout -k 1 15 "$@" 2>/dev/null) || [[ -z $usage ]]; then
-        if [[ -n $cache && -s $cache ]]; then
-            printf 'Refresh failed · last updated %s\n' "$(date -r "$cache" '+%b %-d, %-I:%M %p %Z')"
-            cat "$cache"
-        else
-            printf 'Usage unavailable. Check sign-in and connection.\n'
-        fi
-        return
-    fi
-    if [[ $agent == agy ]]; then
-        usage=$(while IFS=$'\t' read -r model window value reset; do
-            if [[ -z $value ]]; then
-                printf '%s\n' "$model"
-                continue
-            fi
-            [[ $value == *% ]] && value+=" left"
-            if [[ -n $reset ]]; then
-                local_reset=$(date -d "$reset" '+%a, %b %-d at %-I:%M %p %Z' 2>/dev/null) || local_reset=$reset
-                reset=" · resets $local_reset"
-            fi
-            printf '%s · %s · %s%s\n' "$model" "${window% Limit Remaining}" "$value" "$reset"
-        done <<< "$usage")
-    fi
-    if [[ -n $cache ]]; then
-        printf '%s\n' "$usage" > "$cache.new" && mv -f "$cache.new" "$cache"
-    fi
-    printf '%s\n' "$usage"
-)
-
-agent_usage_section() {
-    local agent=$1 label=$2 usage
-    shift 2
-    if [[ ${MENU_DRY_RUN:-0} == 1 ]]; then
-        usage="$*"
-    elif command -v "$agent" >/dev/null; then
-        usage=$(agent_usage_rows "$agent" "$@")
-    else
-        usage="$agent is not installed"
-    fi
-    if [[ -n ${MENU_SUBCHOICE:-} ]]; then
-        printf '%s\n' "$usage"
-        return
-    fi
-    printf '%s\n  %s\n' "$label" "${usage//$'\n'/$'\n  '}"
 }
 
 agent_usage_submenu() {
-    local PATH="$PATH:$HOME/.local/bin"
-    local helper="$(dirname "$(realpath "$0")")/codex-usage.py"
-    # Keep single-agent output available for scripted callers.
+    case ":$PATH:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) PATH="$PATH:$HOME/.local/bin" ;;
+    esac
+    local helper="$SCRIPT_DIR/codex-usage.py"
     local subchoice=${MENU_SUBCHOICE:-}
+
+    if [[ ${MENU_DRY_RUN:-0} == 1 ]]; then
+        case "${subchoice,,}" in
+            agy)   printf 'agy usage\n'; return ;;
+            codex) printf 'python3 %s\n' "$helper"; return ;;
+            "")
+                printf 'agy\n  agy usage\nCodex\n  python3 %s\n' "$helper"
+                return
+                ;;
+            *) return 2 ;;
+        esac
+    fi
+
+    # Keep single-agent output available for scripted callers.
     case "${subchoice,,}" in
-        agy) agent_usage_section agy agy agy usage; return ;;
-        codex) agent_usage_section codex Codex python3 "$helper"; return ;;
+        agy)   "$USAGE_HELPER" read-sync agy; return ;;
+        codex) "$USAGE_HELPER" read-sync codex; return ;;
         "") ;;
         *) return 2 ;;
     esac
-    if [[ ${MENU_DRY_RUN:-0} == 1 ]]; then
-        agent_usage_section agy agy agy usage
-        agent_usage_section codex Codex python3 "$helper"
-        return
+
+    local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dotmango/agent-usage"
+    local ttl=${AGENT_USAGE_TTL:-300} err_backoff=${AGENT_USAGE_ERR_BACKOFF:-60}
+    local force=0
+
+    while true; do
+        local now=$EPOCHSECONDS
+        local installed_count=0 has_any_cache=0 oldest_updated=0 any_recent_err=0 needs_refresh=0
+        local -a agents=(agy codex) labels=(agy Codex)
+        local idx agent label cache err_file updated err_ts is_installed in_err_backoff body
+
+        : > "$tmp_dir/usage-input"
+        for idx in "${!agents[@]}"; do
+            agent=${agents[$idx]}
+            label=${labels[$idx]}
+            cache="$cache_dir/$agent"
+            err_file="$cache.err"
+            is_installed=0
+            command -v "$agent" >/dev/null && is_installed=1
+
+            if (( ! is_installed )); then
+                body="$agent is not installed"
+            else
+                (( installed_count++ ))
+                updated=$(stat -c %Y "$cache" 2>/dev/null) || updated=0
+                err_ts=$(stat -c %Y "$err_file" 2>/dev/null) || err_ts=0
+                in_err_backoff=0
+                if (( err_ts >= updated && now >= err_ts && now - err_ts < err_backoff )); then
+                    in_err_backoff=1
+                    any_recent_err=1
+                fi
+
+                if [[ -s $cache ]]; then
+                    has_any_cache=1
+                    if (( oldest_updated == 0 || updated < oldest_updated )); then
+                        oldest_updated=$updated
+                    fi
+                    if (( force || ( (now < updated || now - updated >= ttl) && ! in_err_backoff ) )); then
+                        needs_refresh=1
+                    fi
+                    body=$(<"$cache")
+                elif (( force || ! in_err_backoff )); then
+                    needs_refresh=1
+                    body="Refreshing…"
+                else
+                    body="Usage unavailable. Check sign-in and connection."
+                fi
+            fi
+
+            printf '%s\n  %s\n' "$label" "${body//$'\n'/$'\n  '}" >> "$tmp_dir/usage-input"
+        done
+
+        local -a mesg_args=()
+        local age_str=""
+        if (( has_any_cache )); then
+            local age=$(( now - oldest_updated ))
+            (( age < 0 )) && age=0
+            age_str=$(format_age "$age")
+        fi
+        if (( installed_count > 0 )); then
+            if (( needs_refresh )); then
+                if (( has_any_cache )); then
+                    mesg_args=(--mesg="Updated $age_str · refreshing…")
+                else
+                    mesg_args=(--mesg="Refreshing…")
+                fi
+            elif (( any_recent_err )); then
+                if (( has_any_cache )); then
+                    mesg_args=(--mesg="Updated $age_str · refresh failed · Ctrl+R to retry")
+                else
+                    mesg_args=(--mesg="Refresh failed · Ctrl+R to retry")
+                fi
+            else
+                mesg_args=(--mesg="Updated $age_str · Ctrl+R to refresh")
+            fi
+        fi
+
+        local reload_flag="$tmp_dir/usage-reload"
+        rm -f "$reload_flag"
+        fuzzel --dmenu --config "$MENU_DIR/fuzzel.ini" --prompt "AI agent usage  " \
+            "${back_keys[@]}" --override=key-bindings.custom-2=Control+r "${mesg_args[@]}" \
+            --placeholder="Account quota" --only-match --width=80 --lines=10 \
+            < "$tmp_dir/usage-input" >/dev/null &
+        local fuzzel_pid=$!
+
+        local watcher_pid=""
+        if (( needs_refresh )); then
+            local -a refresh_args=()
+            (( force )) && refresh_args+=(--force)
+            (
+                "$USAGE_HELPER" refresh "${refresh_args[@]}" </dev/null >/dev/null 2>&1 &
+                wait "$!"
+                if kill -0 "$fuzzel_pid" 2>/dev/null; then
+                    : > "$reload_flag"
+                    kill -TERM "$fuzzel_pid" 2>/dev/null || true
+                fi
+            ) </dev/null >/dev/null 2>&1 &
+            watcher_pid=$!
+        fi
+
+        local status=0
+        wait "$fuzzel_pid" || status=$?
+        if [[ -n $watcher_pid ]]; then
+            kill "$watcher_pid" 2>/dev/null || true
+            wait "$watcher_pid" 2>/dev/null || true
+        fi
+
+        if [[ -f $reload_flag ]] && (( status == 143 )); then
+            force=0
+            continue
+        elif (( status == 11 )); then
+            force=1
+            continue
+        elif (( status == 0 )); then
+            return 0
+        else
+            submenu_dismissed "$status"
+            return 0
+        fi
+    done
+}
+
+wallpaper_submenu() {
+    if [[ ! -x "$SESSION_SCRIPTS/theme.sh" ]]; then
+        notify "Wallpaper" "Wallpaper helper is unavailable"
+        return 0
     fi
-    menu "AI agent usage" "${back_keys[@]}" --placeholder="Account quota" --only-match --width=80 --lines=10 < <(
-        agent_usage_section agy agy agy usage &
-        agent_usage_section codex Codex python3 "$helper" &
-        wait
-    ) >/dev/null || submenu_dismissed "$?"
+    if [[ -n "${MENU_SUBCHOICE:-}" ]]; then
+        case "${MENU_SUBCHOICE,,}" in
+            next|prev) run_cmd "$SESSION_SCRIPTS/theme.sh" "${MENU_SUBCHOICE,,}" ;;
+            *)         run_cmd "$SESSION_SCRIPTS/theme.sh" set "$MENU_SUBCHOICE" ;;
+        esac
+        return 0
+    fi
+    while true; do
+        local -a sub_lines=()
+        local idx=0 i=0 target label mark pick
+        while IFS=$'\t' read -r target label mark; do
+            [[ -n $target ]] || continue
+            [[ $mark == "current" ]] && idx=$i
+            sub_lines+=("$(row $'\uf03e' "$label" "$mark")"$'\t'"$target")
+            ((i++))
+        done < <("$SESSION_SCRIPTS/theme.sh" list)
+        (( ${#sub_lines[@]} > 0 )) || return 0
+        pick=$(printf '%s\n' "${sub_lines[@]}" | menu "Wallpaper" "${back_keys[@]}" "${select_keys[@]}" --with-nth=1 --match-nth=1 --accept-nth=2 --only-match --lines="${#sub_lines[@]}" --select-index="$idx") || { submenu_dismissed "$?"; return 0; }
+        run_cmd "$SESSION_SCRIPTS/theme.sh" set "$pick"
+    done
 }
 
 warmth_submenu() {
@@ -269,7 +390,10 @@ handle_choice() {
             fi
             ;;
         usage)
-            agent_usage_submenu
+            agent_usage_submenu || return $?
+            ;;
+        wallpaper)
+            wallpaper_submenu
             ;;
         warmth)
             warmth_submenu
@@ -301,6 +425,7 @@ resolve_menu_choice() {
         dnd|"do not disturb")        printf 'dnd' ;;
         nightlight|"night light")    printf 'nightlight' ;;
         usage|"ai agent usage")      printf 'usage' ;;
+        wallpaper)                   printf 'wallpaper' ;;
         warmth)                      printf 'warmth' ;;
         awake|"keep awake")          printf 'awake' ;;
         power|"power profile")       printf 'power' ;;
@@ -314,6 +439,10 @@ if [[ -n "${MENU_CHOICE:-}" ]]; then
     choice=$(resolve_menu_choice "$MENU_CHOICE")
     handle_choice "$choice" || exit $?
     exit 0
+fi
+
+if [[ -x "$USAGE_HELPER" && "${MENU_DRY_RUN:-0}" != "1" ]]; then
+    ( "$USAGE_HELPER" warm </dev/null >/dev/null 2>&1 & )
 fi
 
 selected_idx=0

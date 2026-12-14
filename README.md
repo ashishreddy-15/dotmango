@@ -8,7 +8,7 @@ A keyboard-driven MangoWC desktop for Arch Linux. The Carbon & Pewter palette an
 
 ## Desktop
 
-Waybar shows occupied workspaces, the focused app, and a compact clock. Network, audio, and recording indicators appear when relevant. Click the clock or press <kbd>Super</kbd> + <kbd>I</kbd> to open Settings. Highlight **AI agent usage** and press **→** to see quotas for **agy** and **Codex** together. Press **←** to go back one level or **Esc** to close Settings from any level. The notification bell opens the notification menu on left click, toggles Do Not Disturb on right click, and clears history on middle click.
+Waybar shows occupied workspaces, the focused app, and a compact clock. Network, audio, and recording indicators appear when relevant. Click the clock or press <kbd>Super</kbd> + <kbd>I</kbd> to open Settings. Highlight **Wallpaper** and press **→** to switch wallpapers (`swaybg`) and adapt the Carbon & Pewter accent color across the desktop, or press <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> to cycle directly. Highlight **AI agent usage** and press **→** to open cached quotas for **agy** and **Codex** immediately from a background-refreshed cache (press **Ctrl+R** to force a refresh). Press **←** to go back one level or **Esc** to close Settings from any level. The notification bell opens the notification menu on left click, toggles Do Not Disturb on right click, and clears history on middle click.
 
 ![Fuzzel Settings menu showing Wi-Fi, Bluetooth, Do Not Disturb, night light, brightness, power, and sound](screenshots/laptop-settings.png)
 
@@ -56,6 +56,7 @@ The theme takes effect the next time SDDM starts. If `/etc/sddm.conf` sets `[The
 | --- | --- |
 | Super + Enter / Space / E / W | Open Foot / launcher / Nautilus / Zen Browser |
 | Super + I / V / X | Open Settings / clipboard history / power menu |
+| Super + Shift + W | Cycle wallpaper and accent color |
 | Super + 1–9 or 0 | Switch tags. Add Shift to move the focused window |
 | Super + H/J/K/L or arrow keys | Focus in that direction. Add Shift to swap windows |
 | Super + comma / period | Focus the display to the left / right. Add Shift to move the window there |
@@ -86,12 +87,13 @@ The hardware media keys control volume, playback, and brightness. See [Mango bin
 | Terminal and editor | [Foot config](foot/.config/foot/foot.ini) · [Neovim guide](nvim/.config/nvim/README.md) |
 | Fonts and fallback families | [Fontconfig](fontconfig/.config/fontconfig/fonts.conf) · [Maple Mono NF license](fonts/OFL.txt) |
 | Startup and idle behavior | [Session script](mango/.config/mango/session.sh) · [Idle script](mango/.config/mango/scripts/idle.sh) |
+| Wallpapers and accent credits | [Wallpaper credits](wallpapers/CREDITS.md) · [Theme script](mango/.config/mango/scripts/theme.sh) |
 
 The monitor rules place the 1920×1200 laptop panel (`eDP-1`) at the origin and the 2560×1440 HDMI display at x=1920, both at scale 1. The HDMI rule requests 100 Hz. Run `mmsg get all-monitors` inside Mango to check connector names and active modes. Update the HDMI offset if the laptop’s logical width changes, then press **Super + R**.
 
 The brightness keys target the focused display. The laptop panel uses `brightnessctl`. External monitors use `ddcutil` and need DDC/CI enabled in the monitor’s menu and access to the corresponding `/dev/i2c-*` device.
 
-The session starts Waybar, the MATE polkit agent, and the clipboard and idle helpers. It also restores the saved night light state. The session locks after five minutes of inactivity, turns displays off after ten, and locks before sleep.
+The session starts Waybar, the MATE polkit agent, the clipboard, idle, and AI agent usage cache helpers. It also restores the active wallpaper (`swaybg` + OKLCH accent theme) and saved night light state. Run `./mango/.config/mango/scripts/theme.sh fetch` to download the curated Picture of the Year photographs into `wallpapers/`, or place custom images in `~/Pictures/Wallpapers`. The session locks after five minutes of inactivity, turns displays off after ten, and locks before sleep.
 
 ## Recovery and Qtile migration
 

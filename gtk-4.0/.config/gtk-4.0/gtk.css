@@ -1,3 +1,4 @@
+@import url("accent.css");
 @media (prefers-color-scheme: dark) {
   @define-color window_bg_color      #111111;
   @define-color window_fg_color      #adb0b3;
@@ -27,9 +28,9 @@
   @define-color scrollbar_outline_color #111111;
   @define-color borders              #262626;
 
-  @define-color accent_bg_color      #6c7f91;
+  @define-color accent_bg_color      @accent;
   @define-color accent_fg_color      #0e1114;
-  @define-color accent_color         #8fa3b5;
+  @define-color accent_color         @accent_lift;
   @define-color success_bg_color     #7d9889;
   @define-color success_fg_color     #0e1114;
   @define-color success_color        #7d9889;
@@ -73,9 +74,9 @@
   @define-color scrollbar_outline_color #ececea;
   @define-color borders              #d3d3d0;
 
-  @define-color accent_bg_color      #4d6379;
+  @define-color accent_bg_color      @accent_light;
   @define-color accent_fg_color      #fafaf9;
-  @define-color accent_color         #4d6379;
+  @define-color accent_color         @accent_light;
   @define-color success_bg_color     #3f7359;
   @define-color success_fg_color     #fafaf9;
   @define-color success_color        #3f7359;

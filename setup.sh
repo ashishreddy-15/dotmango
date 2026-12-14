@@ -117,6 +117,9 @@ deploy() {
         [[ -L $target && $target -ef $src ]] || fail "Missing link at $target"
     done
     log OK "Verified ${#files[@]} Stow links"
+    if [[ -x "$PWD/mango/.config/mango/scripts/theme.sh" ]]; then
+        XDG_CONFIG_HOME="$cfg" "$PWD/mango/.config/mango/scripts/theme.sh" init
+    fi
 }
 
 install_desktop() {
@@ -161,6 +164,9 @@ validate() {
             grep -Fxq "Maple Mono NF:$style" || fail "Missing or invalid Maple Mono NF $style"
     done
     bash -n setup.sh
+    if [[ -x "$PWD/mango/.config/mango/scripts/theme.sh" ]]; then
+        "$PWD/mango/.config/mango/scripts/theme.sh" init
+    fi
     foot --check-config --config="$PWD/foot/.config/foot/foot.ini"
     validate_waybar
     [[ -f /usr/share/wayland-sessions/mango.desktop ]] || fail "Missing Mango session"
