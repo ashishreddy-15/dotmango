@@ -114,3 +114,53 @@ xdg-open "$HOME"
 ```
 
 When you’re ready to retire Qtile, run `./setup.sh remove-qtile` from Mango. It removes the Qtile package and moves its config to the run backup. To restore Qtile, reinstall it with `sudo pacman -Syu qtile` and restore `backup/qtile`.
+
+## Snapper backups for this Arch installation
+
+This standalone setup targets the encrypted Btrfs installation with `@`, `@home`,
+and the FAT32 EFI partition `D794-756D` mounted at `/boot`. Before applying it,
+boot an Arch USB, confirm you can unlock LUKS, and save important files and the
+current EFI tree to separate storage.
+
+```sh
+sudo ./snapper-setup.sh --check
+sudo ./snapper-setup.sh --apply
+sudo snapper -c root list
+sudo snapper -c home list
+systemctl list-timers 'snapper-*'
+```
+
+Root pre snapshots pair the system with a verified copy of the EFI filesystem.
+The copy runs before pacman changes packages and a failed copy stops the
+transaction. Home snapshots run hourly and can be used to recover individual
+files. Copy a file from `/home/.snapshots/<ID>/snapshot/` to a temporary location
+and verify it before replacing the live file. Review snapshot disk usage after
+two weeks. Keep independent backups for disk failure.
+
+Create a root recovery point before changing the system outside pacman:
+
+```sh
+sudo /usr/local/sbin/dotmango-snapper-backup checkpoint
+```
+
+### Offline recovery
+
+From the Arch USB, unlock LUKS and mount Btrfs with `subvolid=5`. Mount the EFI
+partition separately. Select a root pre snapshot or manual checkpoint at
+`@snapshots/<ID>/snapshot`. If the initial package upgrade failed, use
+`@dotmango-bootstrap` when present. Inspect its archive with
+`tar -tf <snapshot>/.bootbackup/boot.tar` and confirm that it contains
+`./EFI/Linux/arch-linux.efi`.
+
+Save the current EFI tree separately. Create a writable Btrfs snapshot of the
+selected root, verify its `etc/fstab` and package database, move the current
+`@` aside, and rename the candidate to `@`. Restore the matching boot tree
+from the archive onto the verified EFI mount. Inspect any extra EFI files
+before removing them, since an extra UKI may appear in the boot menu. Reboot
+and check the kernel, mounted subvolumes, and Snapper lists. If recovery
+fails, boot the USB again and put the saved root and EFI tree back. After
+successful setup and recovery verification, the one-time bootstrap snapshot
+can be deleted manually from Btrfs top level.
+
+If setup stops, review its reported phase and the saved configuration under
+`/var/lib/dotmango-snapper` before rerunning.
