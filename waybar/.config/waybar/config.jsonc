@@ -7,7 +7,7 @@
     "output": "HDMI-A-1",
     "name": "external-monitor",
     "include": "default-layout.jsonc",
-    "height": 34,
+    "height": 36,
     "modules-left": [],
     "modules-center": [
       "mango/workspaces",

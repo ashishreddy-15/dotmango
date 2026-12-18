@@ -20,6 +20,7 @@ DEFAULT_PALETTE = {
     "ACCENT_LIFT": "#8fa3b5",
     "ACCENT_TERM": "#728aa6",
     "ACCENT_LIGHT": "#4d6379",
+    "BAR_TONE": "dark",
 }
 
 USER_AGENT = (
@@ -104,7 +105,7 @@ def oklch_to_hex(L: float, C: float, H_deg: float) -> str:
 def extract_palette(image_path: str) -> dict:
     realpath = os.path.realpath(image_path)
     st = os.stat(realpath)
-    cache_key = f"v4:{realpath}:{st.st_mtime_ns}:{st.st_size}"
+    cache_key = f"v5:{realpath}:{st.st_mtime_ns}:{st.st_size}"
     cache_dir = os.path.join(
         os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
         "dotmango",
@@ -135,12 +136,21 @@ def extract_palette(image_path: str) -> dict:
     bins = [0.0] * 36
     chromatic = []  # (H_deg, C, weight)
     total_pixels = width * height
+    bar_rows = max(1, round(height * 0.05))
+    bar_l_sum = 0.0
+    bar_l_weight = 0.0
 
     for y in range(height):
         row_off = y * rowstride
+        in_bar = y < bar_rows
         for x in range(width):
             off = row_off + x * n_ch
             L, a, b = rgb_to_oklab(pixels[off], pixels[off + 1], pixels[off + 2])
+            if in_bar:
+                # Weight the left and right edges higher since workspaces and status live there.
+                edge_w = 2.0 if (x < width // 4 or x >= (width * 3) // 4) else 0.5
+                bar_l_sum += L * edge_w
+                bar_l_weight += edge_w
             if 0.16 <= L <= 0.92:
                 C = math.hypot(a, b)
                 if C >= 0.016:
@@ -150,6 +160,9 @@ def extract_palette(image_path: str) -> dict:
                         b_idx = int(H // 10.0) % 36
                         bins[b_idx] += weight
                         chromatic.append((H, C, weight))
+
+    bar_l = (bar_l_sum / bar_l_weight) if bar_l_weight > 0.0 else 0.0
+    bar_tone = "light" if bar_l >= 0.60 else "dark"
 
     if total_pixels == 0 or (len(chromatic) / total_pixels) < 0.02:
         H_dom = 247.0
@@ -189,6 +202,7 @@ def extract_palette(image_path: str) -> dict:
         "ACCENT_LIFT": oklch_to_hex(0.71, min(max(c_base * 1.05, 0.038), 0.072), H_dom),
         "ACCENT_TERM": oklch_to_hex(0.64, min(max(c_base * 1.15, 0.042), 0.078), H_dom),
         "ACCENT_LIGHT": oklch_to_hex(0.48, min(max(c_base * 1.10, 0.040), 0.072), H_dom),
+        "BAR_TONE": bar_tone,
     }
 
     try:

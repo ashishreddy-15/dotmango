@@ -79,6 +79,7 @@ load_palette_from_script() {
             ACCENT_LIFT)  ACCENT_LIFT=$v ;;
             ACCENT_TERM)  ACCENT_TERM=$v ;;
             ACCENT_LIGHT) ACCENT_LIGHT=$v ;;
+            BAR_TONE)     BAR_TONE=$v ;;
         esac
     done <<< "$out"
 }
@@ -95,6 +96,7 @@ write_snippets() {
     local hex_lift=${ACCENT_LIFT#\#}
     local hex_term=${ACCENT_TERM#\#}
     local hex_light=${ACCENT_LIGHT#\#}
+    local bar_tone=${BAR_TONE:-dark}
 
     {
         printf 'WALLPAPER=%q\n' "$WALLPAPER"
@@ -103,6 +105,7 @@ write_snippets() {
         printf 'ACCENT_LIFT=%q\n' "$ACCENT_LIFT"
         printf 'ACCENT_TERM=%q\n' "$ACCENT_TERM"
         printf 'ACCENT_LIGHT=%q\n' "$ACCENT_LIGHT"
+        printf 'BAR_TONE=%q\n' "$bar_tone"
     } | atomic_write "$THEME_DIR/theme.env"
 
     {
@@ -182,6 +185,27 @@ write_snippets() {
         printf '@define-color accent #%s;\n' "$hex"
         printf '@define-color accent_lift #%s;\n' "$hex_lift"
         printf '@define-color accent_light #%s;\n' "$hex_light"
+        if [[ $bar_tone == "light" ]]; then
+            printf '@define-color bar_text #1c2026;\n'
+            printf '@define-color bar_bright #0d1014;\n'
+            printf '@define-color bar_dim rgba(28, 32, 38, 0.56);\n'
+            printf '@define-color bar_accent #%s;\n' "$hex_light"
+            printf '@define-color bar_hover rgba(0, 0, 0, 0.09);\n'
+            printf '@define-color bar_shadow rgba(255, 255, 255, 0.45);\n'
+            printf '@define-color bar_ok #2f6349;\n'
+            printf '@define-color bar_warn #80631a;\n'
+            printf '@define-color bar_err #95434a;\n'
+        else
+            printf '@define-color bar_text #c8ccd0;\n'
+            printf '@define-color bar_bright #eef0f2;\n'
+            printf '@define-color bar_dim rgba(200, 204, 208, 0.58);\n'
+            printf '@define-color bar_accent #%s;\n' "$hex_lift"
+            printf '@define-color bar_hover alpha(@accent_lift, 0.16);\n'
+            printf '@define-color bar_shadow rgba(0, 0, 0, 0.85);\n'
+            printf '@define-color bar_ok #7d9889;\n'
+            printf '@define-color bar_warn #a8976f;\n'
+            printf '@define-color bar_err #a67a7e;\n'
+        fi
     } | atomic_write "$THEME_DIR/accent.css"
 
     local app
@@ -284,7 +308,7 @@ cmd_init() {
         # shellcheck disable=SC1091
         . "$THEME_DIR/theme.env"
     fi
-    if [[ -z ${ACCENT:-} || -z ${ACCENT_LIFT:-} || -z ${ACCENT_TERM:-} || -z ${ACCENT_LIGHT:-} ]]; then
+    if [[ -z ${ACCENT:-} || -z ${ACCENT_LIFT:-} || -z ${ACCENT_TERM:-} || -z ${ACCENT_LIGHT:-} || -z ${BAR_TONE:-} ]]; then
         if [[ -n ${WALLPAPER:-} && -f $WALLPAPER ]]; then
             WALLPAPER_NAME=$(pretty_name "$WALLPAPER")
             load_palette_from_script extract "$WALLPAPER"

@@ -22,12 +22,14 @@
 }
 
 window#waybar {
-    background: #111111;
-    border-bottom: 1px solid @border;
-    color: @text;
+    background: transparent;
+    border-bottom: none;
+    color: @bar_text;
+    text-shadow: 0 1px 3px @bar_shadow;
     transition: opacity 240ms ease-out;
 }
 window#waybar.hidden { opacity: 0; }
+window#waybar label { text-shadow: 0 1px 3px @bar_shadow; }
 
 /* The laptop panel has more pixels per inch than the HDMI display. */
 window#waybar.eDP-1 * { font-size: 14px; }
@@ -43,27 +45,28 @@ window#waybar.external-monitor #custom-notifications { margin-right: 0; }
 #workspaces { margin-right: 14px; }
 #workspaces button {
     background: transparent;
-    color: @dim;
-    padding: 0 7px;            /* room for the brackets, kept on every number so nothing shifts */
-    margin: 0 1px;
-    transition: color 90ms ease-out;
+    color: @bar_dim;
+    padding: 0 5px;            /* tight brackets, kept on every number so nothing shifts */
+    margin: 7px 2px;
+    transition: color 90ms ease-out, background-color 90ms ease-out;
 }
-#workspaces button:hover { color: @text; background: transparent; }
-#workspaces button.urgent { color: @warn; }
-/* The current workspace: bright number between accent brackets, drawn so the width stays the same. */
+#workspaces button:hover { color: @bar_text; background: @bar_hover; }
+#workspaces button.urgent { color: @bar_warn; }
+/* The current workspace: bright number between tight accent brackets with a subtle tint. */
 #workspaces button.active {
-    color: @bright;
+    color: @bar_bright;
+    background-color: alpha(@bar_accent, 0.14);
     background-image:
-        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent),
-        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent),
-        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent);
+        linear-gradient(@bar_accent, @bar_accent), linear-gradient(@bar_accent, @bar_accent),
+        linear-gradient(@bar_accent, @bar_accent), linear-gradient(@bar_accent, @bar_accent),
+        linear-gradient(@bar_accent, @bar_accent), linear-gradient(@bar_accent, @bar_accent);
     background-repeat: no-repeat;
-    background-size: 1px 1em, 1px 1em, 3px 1px, 3px 1px, 3px 1px, 3px 1px;
-    background-position: 0% 50%, 100% 50%, 0% 25%, 100% 25%, 0% 75%, 100% 75%;
+    background-size: 1px 100%, 1px 100%, 3px 1px, 3px 1px, 3px 1px, 3px 1px;
+    background-position: 0% 50%, 100% 50%, 0% 0%, 100% 0%, 0% 100%, 100% 100%;
 }
 
 /* Focused app name */
-#window { color: @text; }
+#window { color: @bar_text; }
 
 /* ---- right ---- */
 .modules-right { margin-right: 14px; }
@@ -73,41 +76,43 @@ window#waybar.external-monitor #custom-notifications { margin-right: 0; }
     margin-right: 16px;
 }
 
-#custom-recording { color: @err; }
+#custom-recording { color: @bar_err; }
 #custom-recording.recording { animation: pulse 1600ms ease-in-out infinite; }
-@keyframes pulse { 50% { color: alpha(@err, 0.45); } }
+@keyframes pulse { 50% { color: alpha(@bar_err, 0.45); } }
 
 /* Keep awake: hidden when off (empty text), amber coffee cup when on. */
-#custom-awake { color: @warn; transition: color 90ms ease-out; }
-#custom-awake:hover { color: alpha(@warn, 0.7); }
+#custom-awake { color: @bar_warn; transition: color 90ms ease-out; }
+#custom-awake:hover { color: alpha(@bar_warn, 0.7); }
 
 #tray > widget > image { opacity: 0.8; }
 #tray > widget:hover > image { opacity: 1; }
-#tray > .needs-attention { background: alpha(@warn, 0.25); border-radius: 6px; }
+#tray > .needs-attention { background: alpha(@bar_warn, 0.25); border-radius: 6px; }
 
-#network, #bluetooth, #pulseaudio { color: @text; }
-#network.disconnected, #network.disabled, #network.linked { color: @warn; }
-#pulseaudio.muted { color: @warn; }
+#network, #bluetooth, #pulseaudio { color: @bar_text; }
+#network.disconnected, #network.disabled, #network.linked { color: @bar_warn; }
+#pulseaudio.muted { color: @bar_warn; }
 
-#battery { color: @text; }
-#battery.warning:not(.charging) { color: @warn; }
-#battery.critical:not(.charging) { color: @err; }
-#battery.charging, #battery.full, #battery.plugged.full { color: @ok; }
+#battery { color: @bar_text; }
+#battery.warning:not(.charging) { color: @bar_warn; }
+#battery.critical:not(.charging) { color: @bar_err; }
+#battery.charging, #battery.full, #battery.plugged.full { color: @bar_ok; }
 
-#clock { color: @bright; }
+#clock { color: @bar_bright; }
 
-/* Hover wash behind the status items and clock, and behind the bell, in the bar's text colour. */
+/* Hover wash behind the status items and clock, and behind the bell, tinted with the active accent. */
 #status, #custom-notifications {
     border-radius: 6px;
+    margin-top: 4px;
+    margin-bottom: 4px;
     transition: background-color 90ms ease-out;
 }
 #status { padding: 0 8px; margin-right: 0; }   /* 8 + 8 px padding = the 16 px gap to the bell */
-#status:hover, #custom-notifications:hover { background-color: alpha(@text, 0.12); }
+#status:hover, #custom-notifications:hover { background-color: @bar_hover; }
 
 #custom-notifications { padding: 0 8px; margin-right: -8px; }
-#custom-notifications.empty { color: @dim; }
-#custom-notifications.waiting { color: @bright; }
-#custom-notifications.dnd { color: @text; }
+#custom-notifications.empty { color: @bar_dim; }
+#custom-notifications.waiting { color: @bar_bright; }
+#custom-notifications.dnd { color: @bar_text; }
 
 /* Tooltips and the tray menu: a frosted card */
 tooltip {
@@ -115,7 +120,7 @@ tooltip {
     border: 1px solid @border;
     border-radius: 10px;
 }
-tooltip label { color: @text; font-weight: 500; padding: 2px 4px; }
+tooltip label { color: @text; font-weight: 500; padding: 2px 4px; text-shadow: none; }
 
 menu {
     background: @card;
